@@ -28,7 +28,7 @@ import PrivacyPolicyModal from "@/pages/legal/PrivacyPolicyModal";
 
 import SettingToggle from "./components/SettingToggle";
 import ConfirmModal from "./components/ConfirmModal";
-import { APP_VERSION } from "./myData";
+import { APP_VERSION, CUSTOMER_INQUIRY_URL } from "./myData";
 
 type NotificationKey = keyof NotificationSettings;
 
@@ -114,6 +114,12 @@ function MySettingsPage() {
 
   // 로그아웃: 백엔드에서 토큰 무효화 후 로컬 토큰 삭제.
   // API가 실패해도 로컬은 비우고 로그인 화면으로 보낸다(세션 종료 보장).
+  // 구글폼은 새 창으로 연다. 앱(iOS)에서는 Capacitor가 사파리로 넘긴다
+  const openCustomerInquiry = () => {
+    track("customer_inquiry_click");
+    window.open(CUSTOMER_INQUIRY_URL, "_blank", "noopener,noreferrer");
+  };
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -207,7 +213,7 @@ function MySettingsPage() {
       </Section>
 
       <Section title="고객지원">
-        <LinkRow label="고객 문의" />
+        <LinkRow label="고객 문의" onClick={openCustomerInquiry} />
       </Section>
 
       <Section title="약관 및 정책">
