@@ -5,6 +5,7 @@ import Button from "@/components/common/Button";
 import Logo from "@/components/common/Logo";
 import MuffinVideo from "@/components/common/MuffinVideo";
 import { ONBOARDING_START_VIDEO } from "@/lib/characterVideos";
+import { track } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { AuthErrorState } from "./GoogleCallbackPage";
 import SocialAuthSheet from "./components/SocialAuthSheet";
@@ -105,7 +106,10 @@ function StartPage() {
         </span>
         <button
           type="button"
-          onClick={() => setIsLoginSheetOpen(true)}
+          onClick={() => {
+            track("auth_sheet_open", { mode: "login", source: "start" });
+            setIsLoginSheetOpen(true);
+          }}
           className="text-body-14-bd text-primary underline"
         >
           로그인하기
