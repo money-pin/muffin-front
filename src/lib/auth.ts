@@ -1,3 +1,5 @@
+import { queryClient } from "./queryClient";
+
 // 인증 토큰 관리
 // accessToken: 응답 body로 받아 localStorage에 저장 (FE가 관리)
 // refreshToken: 백엔드가 httpOnly 쿠키(Set-Cookie)로 내려주므로 FE에서 접근/삭제 불가
@@ -49,6 +51,8 @@ export function clearAccessToken() {
   } catch {
     // 삭제 실패는 무시
   }
+  // 이전 계정의 화면 데이터가 다음 계정에 보이지 않게 비운다 (#344)
+  queryClient.clear();
 }
 
 export function isLoggedIn(): boolean {

@@ -8,7 +8,12 @@ import {
   ONBOARDING_CHARACTER_VIDEOS,
   ONBOARDING_START_VIDEO,
 } from "@/lib/characterVideos";
-import { completeOnboarding, saveOnboardingCharacter } from "@/lib/authApi";
+import { clearAccessToken } from "@/lib/auth";
+import {
+  completeOnboarding,
+  logout,
+  saveOnboardingCharacter,
+} from "@/lib/authApi";
 import { setAnalyticsUserProperties, track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { getMyHome, updateNickname } from "@/lib/mypageApi";
@@ -182,12 +187,24 @@ function OnboardingPage() {
     }
   };
 
+  // 온보딩 첫 단계에서 뒤로가면 가입을 멈추고 로그인 화면으로 간다.
+  // 이전 기록(로그아웃 전 마이 화면 등)으로 돌아가면 다른 계정 화면이 보인다 (#344)
+  const leaveOnboarding = async () => {
+    try {
+      await logout();
+    } catch {
+      // 무시 — 로컬 세션은 아래에서 정리
+    }
+    clearAccessToken();
+    navigate("/login", { replace: true });
+  };
+
   const goBack = () => {
     if (isSubmitting) return; // 제출 중에는 이탈 방지
     if (stepIndex > 0) {
       setStepIndex((i) => i - 1);
     } else {
-      navigate(-1);
+      void leaveOnboarding();
     }
   };
 
