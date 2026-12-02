@@ -111,6 +111,7 @@ type AnalyticsEvents = {
   nickname_change: undefined;
   logout: undefined;
   account_delete: undefined;
+  customer_inquiry_click: undefined;
 };
 
 export function track<K extends keyof AnalyticsEvents>(
