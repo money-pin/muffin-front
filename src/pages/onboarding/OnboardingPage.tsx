@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Indicator from "@/components/common/Indicator";
@@ -9,7 +9,10 @@ import {
   ONBOARDING_START_VIDEO,
 } from "@/lib/characterVideos";
 import { completeOnboarding, saveOnboardingCharacter } from "@/lib/authApi";
+import { setAnalyticsUserProperties, track } from "@/lib/analytics";
+import { ApiError } from "@/lib/api";
 import { getMyHome, updateNickname } from "@/lib/mypageApi";
+import { NICKNAME_INVALID_TEXT } from "@/lib/nickname";
 import chevronLeftIcon from "@/assets/icon-28px/chevron-left.svg";
 
 import {
@@ -79,8 +82,17 @@ function OnboardingPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  // 닉네임은 닉네임 화면의 [완료]에서 바로 저장한다. 실패하면 그 화면에 머문다 (#334 리뷰)
+  const [savedNickname, setSavedNickname] = useState<string>();
+  const [isSavingNickname, setIsSavingNickname] = useState(false);
+  const [nicknameSaveError, setNicknameSaveError] = useState<string>();
 
   const step = STEPS[stepIndex];
+
+  // 온보딩 어느 단계에서 이탈하는지 본다 (#337)
+  useEffect(() => {
+    track("onboarding_step", { step });
+  }, [step]);
   const displayName = nickname.trim() || "회원";
   const progress = PROGRESS[step];
 
@@ -132,21 +144,41 @@ function OnboardingPage() {
         throw new Error("온보딩 캐릭터가 저장되지 않았습니다.");
       }
 
-      // 완료 확인됨 → 닉네임 저장(실패해도 홈 진입은 막지 않음)
-      const trimmedNickname = nickname.trim();
-      if (trimmedNickname) {
-        try {
-          await updateNickname(trimmedNickname);
-        } catch {
-          // 마이페이지에서 다시 변경 가능
-        }
-      }
-
+      track("onboarding_complete", { muffin_type: muffin });
+      setAnalyticsUserProperties({ muffin_type: muffin });
       navigate("/home", { replace: true });
     } catch {
       setSubmitError("온보딩 완료에 실패했어요. 잠시 후 다시 시도해주세요.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const saveNicknameAndNext = async () => {
+    const trimmed = nickname.trim();
+    if (isSavingNickname) return;
+    // 이미 저장한 닉네임 그대로면 다시 저장하지 않는다(서버가 '사용 중'으로 거절함)
+    if (trimmed === savedNickname) {
+      setStepIndex((i) => i + 1);
+      return;
+    }
+    setIsSavingNickname(true);
+    setNicknameSaveError(undefined);
+    try {
+      await updateNickname(trimmed);
+      setSavedNickname(trimmed);
+      setStepIndex((i) => i + 1);
+    } catch (error) {
+      const code = error instanceof ApiError ? error.code : "";
+      setNicknameSaveError(
+        code === "USER_409_002"
+          ? "이미 사용 중인 닉네임이에요!"
+          : code.includes("_400_")
+            ? NICKNAME_INVALID_TEXT
+            : "닉네임 저장에 실패했어요. 잠시 후 다시 시도해주세요.",
+      );
+    } finally {
+      setIsSavingNickname(false);
     }
   };
 
@@ -200,8 +232,14 @@ function OnboardingPage() {
       {step === "nickname" && (
         <NicknameStep
           nickname={nickname}
-          onChange={setNickname}
-          onNext={goNext}
+          savedNickname={savedNickname}
+          isSaving={isSavingNickname}
+          saveError={nicknameSaveError}
+          onChange={(value) => {
+            setNickname(value);
+            setNicknameSaveError(undefined);
+          }}
+          onNext={() => void saveNicknameAndNext()}
         />
       )}
 
