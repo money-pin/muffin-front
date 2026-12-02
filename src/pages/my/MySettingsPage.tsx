@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { TopBarOutletContext } from "@/layouts/TopBarLayout";
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { clearAccessToken, getAuthProvider } from "@/lib/auth";
 import { logout, withdraw } from "@/lib/authApi";
@@ -119,6 +120,7 @@ function MySettingsPage() {
     } catch {
       // 무시 — 로컬 세션은 아래에서 정리
     }
+    track("logout");
     clearAccessToken();
     navigate("/login", { replace: true });
   };
@@ -155,6 +157,7 @@ function MySettingsPage() {
       );
       return;
     }
+    track("account_delete");
     clearAccessToken();
     navigate("/login", { replace: true });
   };
@@ -170,6 +173,7 @@ function MySettingsPage() {
       ...notifications,
       [key]: !notifications[key],
     };
+    track("notification_setting_change", { setting: key, enabled: next[key] });
     // 낙관적으로 즉시 반영 후 서버 저장
     queryClient.setQueryData(mypageQueryKeys.notifications(), next);
     saveNotifications(next);

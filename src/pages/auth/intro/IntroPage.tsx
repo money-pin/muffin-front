@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import Logo from "@/components/common/Logo";
 import muffinPlain from "@/assets/avatars/muffin-plain.png";
 import muffinButter from "@/assets/avatars/muffin-butter.png";
 import muffinSprinkle from "@/assets/avatars/muffin-sprinkle.png";
 import muffinCream from "@/assets/avatars/muffin-cream.png";
+import { track } from "@/lib/analytics";
 import SocialAuthSheet from "../components/SocialAuthSheet";
 
 import BriefingDemo from "./BriefingDemo";
@@ -68,11 +69,17 @@ function IntroPage() {
   const [slideIndex, setSlideIndex] = useState(0);
   const [isSignupOpen, setIsSignupOpen] = useState(false);
 
+  // 소개 몇 장째에서 이탈하는지 본다 (#337)
+  useEffect(() => {
+    track("intro_slide_view", { slide: slideIndex + 1 });
+  }, [slideIndex]);
+
   const handleNext = () => {
     if (slideIndex < LAST_SLIDE) {
       setSlideIndex((index) => index + 1);
       return;
     }
+    track("auth_sheet_open", { mode: "signup", source: "intro" });
     setIsSignupOpen(true);
   };
 

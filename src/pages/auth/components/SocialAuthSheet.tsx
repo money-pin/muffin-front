@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import BottomSheet from "@/components/common/BottomSheet";
 import GoogleLoginButton from "@/components/common/GoogleLoginButton";
 import SocialLoginButton from "@/components/common/SocialLoginButton";
-import { trackAuth } from "@/lib/analytics";
+import { track, trackAuth } from "@/lib/analytics";
 import type { AuthProvider } from "@/lib/auth";
 import { resolveEntryRoute } from "@/lib/mypageApi";
 import {
@@ -93,6 +93,14 @@ export default function SocialAuthSheet({
     }
   };
 
+  // 어떤 로그인 버튼을 누르는지 (웹에서 앱 전용 버튼을 누른 수 포함, #337)
+  const trackClick = (method: AuthProvider) =>
+    track("auth_provider_click", {
+      mode,
+      method,
+      available: isNative || method === "google",
+    });
+
   const showAppOnly = (providerName: string) => {
     setNotice({
       tone: "info",
@@ -124,35 +132,37 @@ export default function SocialAuthSheet({
             provider="kakao"
             label={`Kakao로 ${copy.action}`}
             disabled={isSubmitting}
-            onClick={() =>
-              isNative
-                ? void runNativeLogin("kakao", loginWithKakaoNative)
-                : showAppOnly("카카오")
-            }
+            onClick={() => {
+              trackClick("kakao");
+              if (isNative) void runNativeLogin("kakao", loginWithKakaoNative);
+              else showAppOnly("카카오");
+            }}
           />
           <SocialLoginButton
             provider="apple"
             label={`Apple로 ${copy.action}`}
             disabled={isSubmitting}
-            onClick={() =>
-              isNative
-                ? void runNativeLogin("apple", loginWithAppleNative)
-                : showAppOnly("애플")
-            }
+            onClick={() => {
+              trackClick("apple");
+              if (isNative) void runNativeLogin("apple", loginWithAppleNative);
+              else showAppOnly("애플");
+            }}
           />
           {isNative ? (
             <SocialLoginButton
               provider="google"
               label={`Google로 ${copy.action}`}
               disabled={isSubmitting}
-              onClick={() =>
-                void runNativeLogin("google", loginWithGoogleNative)
-              }
+              onClick={() => {
+                trackClick("google");
+                void runNativeLogin("google", loginWithGoogleNative);
+              }}
             />
           ) : (
             <GoogleLoginButton
               label={`Google로 ${copy.action}`}
               onUnavailable={(message) => setNotice({ tone: "error", message })}
+              onClick={() => trackClick("google")}
             />
           )}
         </div>

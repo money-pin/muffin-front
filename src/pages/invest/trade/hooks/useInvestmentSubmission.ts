@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { useApiErrorModal } from "@/lib/useApiErrorModal";
 import { getTodayInvestment } from "@/pages/invest/trade/apis/investmentApi";
@@ -198,6 +199,11 @@ export function useInvestmentSubmission({
         await confirmInvestmentMutation.mutateAsync(requestBody);
       }
       failedSubmission.current = null;
+      track("invest_confirm", {
+        is_edit: isEdit,
+        amount: getTotalInvestAmount(quantities, unitAmount),
+        sector_count: requestBody.sectors.length,
+      });
       // 진행 중인 이전 조회를 취소한 뒤, 다음 조회 성공까지 확정 수량을 유지한다.
       await queryClient.cancelQueries({
         queryKey: investmentQueryKeys.today(),

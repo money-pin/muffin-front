@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Indicator from "@/components/common/Indicator";
@@ -9,6 +9,7 @@ import {
   ONBOARDING_START_VIDEO,
 } from "@/lib/characterVideos";
 import { completeOnboarding, saveOnboardingCharacter } from "@/lib/authApi";
+import { setAnalyticsUserProperties, track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { getMyHome, updateNickname } from "@/lib/mypageApi";
 import { NICKNAME_INVALID_TEXT } from "@/lib/nickname";
@@ -87,6 +88,11 @@ function OnboardingPage() {
   const [nicknameSaveError, setNicknameSaveError] = useState<string>();
 
   const step = STEPS[stepIndex];
+
+  // 온보딩 어느 단계에서 이탈하는지 본다 (#337)
+  useEffect(() => {
+    track("onboarding_step", { step });
+  }, [step]);
   const displayName = nickname.trim() || "회원";
   const progress = PROGRESS[step];
 
@@ -138,6 +144,8 @@ function OnboardingPage() {
         throw new Error("온보딩 캐릭터가 저장되지 않았습니다.");
       }
 
+      track("onboarding_complete", { muffin_type: muffin });
+      setAnalyticsUserProperties({ muffin_type: muffin });
       navigate("/home", { replace: true });
     } catch {
       setSubmitError("온보딩 완료에 실패했어요. 잠시 후 다시 시도해주세요.");

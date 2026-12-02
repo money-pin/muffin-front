@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import SectionHeader from "@/components/common/SectionHeader";
 import ErrorModal from "@/components/common/ErrorModal";
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { CHARACTER_LABELS, characterTypeToVariant } from "@/lib/character";
 import { getErrorMessage, type ErrorMessageInfo } from "@/lib/errorMessages";
@@ -35,6 +36,7 @@ function MyPage() {
   // 서버 저장이 실패하면 이전 값으로 롤백하고 사용자에게 알린다.
   const nicknameMutation = useMutation({
     mutationFn: (next: string) => updateNickname(next),
+    onSuccess: () => track("nickname_change"),
     onMutate: async (next) => {
       await queryClient.cancelQueries({ queryKey: mypageQueryKeys.home() });
       const previous = queryClient.getQueryData<MyHome>(mypageQueryKeys.home());
