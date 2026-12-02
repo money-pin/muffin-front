@@ -4,6 +4,7 @@ import { CapacitorKakaoLogin } from "@team-lepisode/capacitor-kakao-login";
 
 import { ApiError, apiRequest } from "./api";
 import { saveAccessToken, saveAuthProvider, type AuthProvider } from "./auth";
+import { queryClient } from "./queryClient";
 
 // 소셜 로그인 (#266)
 // - iOS 앱: 각 SDK로 로그인해 ID 토큰을 받는다. Google aud는 서버용 웹 클라이언트 ID다.
@@ -45,6 +46,8 @@ export async function exchangeSocialToken(
     method: "POST",
     body,
   });
+  // 로그아웃 없이 다른 계정으로 로그인해도 이전 계정 데이터가 남지 않게 비운다 (#344)
+  queryClient.clear();
   saveAccessToken(accessToken);
   saveAuthProvider(provider);
 }
