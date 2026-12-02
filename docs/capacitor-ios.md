@@ -52,6 +52,8 @@ Apple 개발자 팀은 계정 소유자가 가입해 두었고, 팀원은 App St
 
 ### 1. Apple 쪽 준비 (1회)
 
+개발자 사이트(Certificates, Identifiers & Profiles·Keys)는 개인 개발자 계정이라 **계정 소유자만** 들어갈 수 있습니다. App Store Connect 작업은 관리자 팀원도 할 수 있습니다.
+
 1. **개발자 사이트 → Certificates, Identifiers & Profiles → Identifiers → +** → App IDs → App
    - Bundle ID: Explicit `kr.ai.muffin`
    - Capabilities: **Sign In with Apple**(primary App ID), **Push Notifications**
@@ -68,7 +70,7 @@ Apple 개발자 팀은 계정 소유자가 가입해 두었고, 팀원은 App St
 2. **팀 설정 → Integrations → Developer Portal(App Store Connect) → Manage keys**에 1-3의 API 키 등록, 이름은 **`muffin-asc`** (codemagic.yaml이 이 이름을 찾음)
 3. **팀 설정 → codemagic.yaml settings → Code signing identities**
    - **iOS certificates → Generate certificate**: `muffin-asc`로 **Apple Distribution** 인증서 생성
-   - 개발자 사이트 **Profiles → +** → App Store Connect → App ID `kr.ai.muffin` → 위 인증서 선택 → 이름 `Muffin AppStore`
+   - 개발자 사이트 **Profiles → +**(개인 개발자 계정이라 **계정 소유자만** 가능) → App Store Connect → App ID `kr.ai.muffin` → 위 인증서 선택 → 이름 `Muffin AppStore`
    - 다시 Codemagic **iOS provisioning profiles → Fetch profiles**에서 `Muffin AppStore` 추가
    - 빌드 때 `xcode-project use-profiles`가 이 인증서·프로파일로 서명함 (자동 생성은 되지 않으므로 위 과정을 한 번 해야 함)
 4. **환경 변수 그룹 `muffin_env`** 생성 후 웹 빌드에 필요한 값 등록
