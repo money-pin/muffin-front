@@ -1,4 +1,10 @@
-import { clearAccessToken, getAccessToken, saveAccessToken } from "./auth";
+import {
+  clearAccessToken,
+  getAccessToken,
+  getAccountId,
+  getAuthSessionRevision,
+  saveAccessToken,
+} from "./auth";
 import { rememberNotificationDestination } from "./notificationNavigation";
 
 // 백엔드 공통 응답 봉투
@@ -51,13 +57,29 @@ function redirectToLogin() {
 
 // 재발급 요청은 동시에 401이 몰려도 한 번만 실행되도록 single-flight로 공유한다.
 let refreshPromise: Promise<boolean> | null = null;
-let refreshSourceToken: string | null = null;
+interface AuthSession {
+  revision: number;
+  accountId: string | null;
+}
+let refreshSession: AuthSession | null = null;
+const isSameSession = (left: AuthSession, right: AuthSession) =>
+  left.revision === right.revision && left.accountId === right.accountId;
+const currentSession = (): AuthSession => ({
+  revision: getAuthSessionRevision(),
+  accountId: getAccountId(),
+});
+const isCurrentSession = (session: AuthSession) =>
+  isSameSession(session, currentSession());
 
-async function refreshAccessToken(): Promise<boolean> {
+async function refreshAccessToken(session: AuthSession): Promise<boolean> {
   const sourceToken = getAccessToken();
   // 로컬 로그아웃 뒤 남은 HttpOnly 쿠키만으로 로그인을 되살리지 않는다.
-  if (!sourceToken) return false;
-  if (!refreshPromise || refreshSourceToken !== sourceToken) {
+  if (!sourceToken || !isCurrentSession(session)) return false;
+  if (
+    !refreshPromise ||
+    !refreshSession ||
+    !isSameSession(refreshSession, session)
+  ) {
     const task = (async () => {
       try {
         const response = await fetch(`${BASE_URL}${REFRESH_PATH}`, {
@@ -74,7 +96,8 @@ async function refreshAccessToken(): Promise<boolean> {
           return false;
         }
         // 등록 요청 중 로그아웃·계정 전환이 일어나면 이전 세션을 되살리지 않는다.
-        if (getAccessToken() !== sourceToken) return false;
+        if (!isCurrentSession(session) || getAccessToken() !== sourceToken)
+          return false;
         saveAccessToken(envelope.result.accessToken, { preserveSession: true });
         return true;
       } catch {
@@ -82,12 +105,12 @@ async function refreshAccessToken(): Promise<boolean> {
       }
     })();
     refreshPromise = task;
-    refreshSourceToken = sourceToken;
+    refreshSession = session;
     // 성공/실패와 무관하게 한 사이클이 끝나면 초기화해 다음 만료 때 다시 시도할 수 있게 한다.
     void task.finally(() => {
       if (refreshPromise === task) {
         refreshPromise = null;
-        refreshSourceToken = null;
+        refreshSession = null;
       }
     });
   }
@@ -101,8 +124,19 @@ export async function apiRequest<T>(
   path: string,
   { method = "GET", body, auth = false, signal }: RequestOptions = {},
 ): Promise<T> {
+  const session = currentSession();
+  const assertCurrentSession = () => {
+    signal?.throwIfAborted();
+    if (auth && !isCurrentSession(session))
+      throw new ApiError(
+        "인증 상태가 변경되어 요청을 중단했어요.",
+        "AUTH_SESSION_CHANGED",
+      );
+  };
   let sentToken: string | null = null;
   const sendRequest = async () => {
+    // 최초 요청과 재전송 모두 실제 fetch 직전에 로그인 세션을 확인한다.
+    assertCurrentSession();
     const headers: Record<string, string> = {};
 
     if (body !== undefined) {
@@ -125,6 +159,7 @@ export async function apiRequest<T>(
   };
 
   let response = await sendRequest();
+  assertCurrentSession();
 
   // 기기 등록의 폐기된 세션은 refresh로 복구하면 안 된다. 다른 계정으로
   // 전환한 뒤 도착한 이전 요청의 응답으로 현재 로그인까지 지우지도 않는다.
@@ -134,6 +169,7 @@ export async function apiRequest<T>(
       .clone()
       .json()
       .catch(() => null)) as ApiEnvelope<unknown> | null;
+    assertCurrentSession();
     if (envelope?.code !== "AUTH_401_005") return;
     if (!signal?.aborted && sentToken === getAccessToken()) redirectToLogin();
     throw new ApiError(envelope.message, "AUTH_401_005");
@@ -143,18 +179,21 @@ export async function apiRequest<T>(
 
   // 인증 요청이 401이면 재발급 시도 후 1회 재시도 (재발급 요청 자체는 제외)
   if (response.status === 401 && auth && path !== REFRESH_PATH) {
-    if (sentToken !== getAccessToken())
-      throw new ApiError(
-        "인증 상태가 변경되어 요청을 중단했어요.",
-        "AUTH_SESSION_CHANGED",
-      );
-    const refreshed = await refreshAccessToken();
-    if (refreshed) {
-      signal?.throwIfAborted();
+    assertCurrentSession();
+    // 같은 로그인에서 다른 요청이 먼저 갱신했다면 최신 토큰으로 1회 재전송한다.
+    const refreshed =
+      sentToken !== getAccessToken() && getAccessToken() !== null
+        ? true
+        : await refreshAccessToken(session);
+    assertCurrentSession();
+    if (
+      refreshed ||
+      (sentToken !== getAccessToken() && getAccessToken() !== null)
+    ) {
       response = await sendRequest();
+      assertCurrentSession();
       await rejectInvalidSession(response);
     } else {
-      signal?.throwIfAborted();
       if (sentToken === getAccessToken()) redirectToLogin();
       throw new ApiError(
         "로그인이 만료되었어요. 다시 로그인해주세요.",
@@ -169,7 +208,8 @@ export async function apiRequest<T>(
   } catch {
     // JSON이 아닌 응답(502 등)
   }
-  signal?.throwIfAborted();
+  // 응답 body를 읽는 동안 바뀐 계정의 캐시에 이전 데이터를 반환하지 않는다.
+  assertCurrentSession();
 
   if (!response.ok || !envelope?.isSuccess) {
     throw new ApiError(

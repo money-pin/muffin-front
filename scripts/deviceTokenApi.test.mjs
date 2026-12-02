@@ -19,10 +19,11 @@ const { outputText } = ts.transpileModule(
     },
   },
 );
-function setup(t, handler) {
+function setup(t, handler, { onRefreshSaved } = {}) {
   const originalFetch = globalThis.fetch,
     originalWindow = globalThis.window;
   let token = "session-A";
+  let sessionRevision = 0;
   const calls = [],
     redirects = [],
     destinations = [];
@@ -42,8 +43,18 @@ function setup(t, handler) {
     if (name === "./auth")
       return {
         getAccessToken: () => token,
-        saveAccessToken: (value) => (token = value),
-        clearAccessToken: () => (token = null),
+        getAccountId: () =>
+          token === null ? null : token.includes("B") ? "2" : "1",
+        getAuthSessionRevision: () => sessionRevision,
+        saveAccessToken: (value, { preserveSession = false } = {}) => {
+          if (!preserveSession) sessionRevision++;
+          token = value;
+          onRefreshSaved?.();
+        },
+        clearAccessToken: () => {
+          sessionRevision++;
+          token = null;
+        },
       };
     if (name === "./notificationNavigation")
       return {
@@ -60,7 +71,10 @@ function setup(t, handler) {
     calls,
     redirects,
     destinations,
-    setToken: (value) => (token = value),
+    setToken: (value, { preserveSession = false } = {}) => {
+      if (!preserveSession) sessionRevision++;
+      token = value;
+    },
     getToken: () => token,
   };
 }
@@ -139,7 +153,7 @@ test("late invalid-session response from A does not clear B's login", async (t) 
   });
   s.setToken("session-B");
   resolve(reply(401, "AUTH_401_005"));
-  await assert.rejects(() => request, { code: "AUTH_401_005" });
+  await assert.rejects(() => request, { code: "AUTH_SESSION_CHANGED" });
   assert.equal(s.getToken(), "session-B");
   assert.deepEqual(s.redirects, []);
   assert.equal(s.calls.length, 1);
@@ -296,4 +310,92 @@ test("simultaneous expired requests in one session still share one refresh", asy
     s.apiRequest("/two", { auth: true }),
   ]);
   assert.equal(refreshes, 1);
+});
+
+test("a delayed 401 from the same login reuses the renewed token without another refresh", async (t) => {
+  let releaseSlow;
+  let refreshes = 0;
+  const s = setup(t, (url, options) => {
+    if (url.endsWith("/auth/token/refresh")) {
+      refreshes++;
+      return reply(200, "OK", { accessToken: "renewed" });
+    }
+    if (options.headers.Authorization === "Bearer renewed")
+      return reply(200, "OK", { ok: true });
+    if (url.endsWith("/slow"))
+      return new Promise((resolve) => {
+        releaseSlow = resolve;
+      });
+    return reply(401, "AUTH_401_001");
+  });
+  const slow = s.apiRequest("/slow", { auth: true });
+  await s.apiRequest("/fast", { auth: true });
+  releaseSlow(reply(401, "AUTH_401_001"));
+  assert.deepEqual(await slow, { ok: true });
+  assert.equal(refreshes, 1);
+  assert.deepEqual(s.redirects, []);
+});
+
+test("account switch immediately after refresh never replays A's POST as B", async (t) => {
+  const s = setup(
+    t,
+    (url) =>
+      url.endsWith("/auth/token/refresh")
+        ? reply(200, "OK", { accessToken: "renewed" })
+        : reply(401, "AUTH_401_001"),
+    {
+      onRefreshSaved: () => queueMicrotask(() => s.setToken("session-B")),
+    },
+  );
+  await assert.rejects(
+    s.apiRequest("/investment", {
+      method: "POST",
+      body: { quantity: 1 },
+      auth: true,
+    }),
+    { code: "AUTH_SESSION_CHANGED" },
+  );
+  assert.equal(s.calls.length, 2);
+  assert.ok(
+    s.calls.every(
+      (call) => call.options.headers?.Authorization !== "Bearer session-B",
+    ),
+  );
+  assert.equal(s.getToken(), "session-B");
+  assert.deepEqual(s.redirects, []);
+});
+
+test("logout and relogin with the same token still invalidates the previous request", async (t) => {
+  let release;
+  const s = setup(
+    t,
+    () =>
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+  );
+  const pending = s.apiRequest("/investment", { method: "PATCH", auth: true });
+  s.setToken(null);
+  s.setToken("session-A");
+  release(reply(401, "AUTH_401_001"));
+  await assert.rejects(pending, { code: "AUTH_SESSION_CHANGED" });
+  assert.equal(s.calls.length, 1);
+});
+
+test("an old successful response is not returned after account switch while reading its body", async (t) => {
+  let releaseBody;
+  const s = setup(t, () => ({
+    status: 200,
+    ok: true,
+    json: () =>
+      new Promise((resolve) => {
+        releaseBody = resolve;
+      }),
+  }));
+  const pending = s.apiRequest("/private", { auth: true });
+  await new Promise((resolve) => setImmediate(resolve));
+  s.setToken("session-B");
+  releaseBody({ isSuccess: true, result: { privateAccount: "A" } });
+  await assert.rejects(pending, { code: "AUTH_SESSION_CHANGED" });
+  assert.equal(s.getToken(), "session-B");
 });
