@@ -21,11 +21,7 @@ export function markSettlementSeen(accountId: string, date: string) {
   }
 }
 
-export function shouldShowSettlementPopup(
-  alreadySeen: boolean,
-  fromNotification: boolean,
-  now = new Date(),
-) {
-  const kstHour = new Date(now.getTime() + 9 * 60 * 60 * 1000).getUTCHours();
-  return !alreadySeen && (fromNotification || kstHour >= 10);
+// 호출자는 최신 조회 성공·완료 결과 존재 여부를 확인한다. 시각으로 정산을 추정하지 않는다.
+export function shouldShowSettlementPopup(alreadySeen: boolean) {
+  return !alreadySeen;
 }

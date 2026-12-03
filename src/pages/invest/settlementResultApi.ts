@@ -7,10 +7,10 @@ export type SettlementNoResultReason = "NO_INVESTMENT" | "SETTLEMENT_PENDING";
 // GET /api/investments/settlements/latest 원본 응답
 export interface SettlementResultApi {
   investDate: string | null;
-  totalProfitLoss: number;
-  totalProfitLossRate: number;
-  totalAmount: number;
-  totalAsset: number;
+  totalProfitLoss: number | null;
+  totalProfitLossRate: number | null;
+  totalAmount: number | null;
+  totalAsset: number | null;
   reason: SettlementNoResultReason | null;
 }
 
@@ -35,7 +35,14 @@ export async function getSettlementResult(): Promise<SettlementResultData> {
     { auth: true },
   );
 
-  if (response.reason || !response.investDate) {
+  if (
+    response.reason ||
+    !response.investDate ||
+    response.totalProfitLoss === null ||
+    response.totalProfitLossRate === null ||
+    response.totalAmount === null ||
+    response.totalAsset === null
+  ) {
     return {
       result: null,
       reason: response.reason,

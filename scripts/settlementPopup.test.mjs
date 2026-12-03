@@ -23,31 +23,12 @@ function setup() {
   vm.runInContext(code, sandbox);
   return { ...sandbox.exports, sandbox, storage };
 }
-test("ordinary entry keeps 10:00 KST reveal boundary", () => {
-  const s = setup();
-  assert.equal(
-    s.shouldShowSettlementPopup(false, false, new Date("2026-11-22T00:59:59Z")),
-    false,
-  );
-  assert.equal(
-    s.shouldShowSettlementPopup(false, false, new Date("2026-11-22T01:00:00Z")),
-    true,
-  );
-});
-test("notification entry may show settled result before 10:00 KST", () => {
-  assert.equal(
-    setup().shouldShowSettlementPopup(
-      false,
-      true,
-      new Date("2026-11-22T00:20:00Z"),
-    ),
-    true,
-  );
+test("an unseen completed settlement may show regardless of device time or entry source", () => {
+  assert.equal(setup().shouldShowSettlementPopup(false), true);
 });
 test("seen settlement is never reopened by notification", () => {
   const s = setup();
-  for (const source of [true, false])
-    assert.equal(s.shouldShowSettlementPopup(true, source), false);
+  assert.equal(s.shouldShowSettlementPopup(true), false);
 });
 test("recorded date suppresses the same result but not a new settlement", () => {
   const s = setup();

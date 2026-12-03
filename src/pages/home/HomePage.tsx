@@ -131,10 +131,7 @@ function AccountHomePage({ accountId }: { accountId: string | null }) {
         const result = !isError ? data?.result : null;
         if (
           result &&
-          shouldShowSettlementPopup(
-            hasSeenSettlement(accountId, result.date),
-            true,
-          )
+          shouldShowSettlementPopup(hasSeenSettlement(accountId, result.date))
         ) {
           markSettlementSeen(accountId, result.date);
           setInvestResultOpen(true);
@@ -160,20 +157,21 @@ function AccountHomePage({ accountId }: { accountId: string | null }) {
     setSearchParams,
   ]);
 
-  // 정산 결과가 있고, 오전 10시 이후이며,
-  // 해당 날짜를 아직 안 봤을 때 1회 자동 노출.
+  // 마운트 후 최신 조회가 성공한 완료 결과만 시각과 무관하게 1회 노출한다.
   useEffect(() => {
     if (
       fromSettlementNotification ||
       !accountId ||
       resultShownRef.current ||
+      !settlementResultQuery.isFetchedAfterMount ||
+      settlementResultQuery.isFetching ||
+      settlementResultQuery.isError ||
       !settlementResult
     )
       return;
     if (
       !shouldShowSettlementPopup(
         hasSeenSettlement(accountId, settlementResult.date),
-        false,
       )
     )
       return;
@@ -196,7 +194,14 @@ function AccountHomePage({ accountId }: { accountId: string | null }) {
       if (getAccountId() === accountId && getAuthSessionRevision() === revision)
         setInvestResultOpen(true);
     });
-  }, [accountId, settlementResult, fromSettlementNotification]);
+  }, [
+    accountId,
+    settlementResult,
+    fromSettlementNotification,
+    settlementResultQuery.isFetchedAfterMount,
+    settlementResultQuery.isFetching,
+    settlementResultQuery.isError,
+  ]);
 
   if (
     investmentAssetQuery.isLoading ||
