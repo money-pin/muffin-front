@@ -33,10 +33,14 @@ test("auth session revision distinguishes token refresh from new login/logout", 
   };
   const win = new EventTarget();
   const auth = {};
-  new Function("exports", "localStorage", "window", compiled)(
+  new Function("exports", "localStorage", "window", "require", compiled)(
     auth,
     storage,
     win,
+    (id) => {
+      assert.equal(id, "./queryClient");
+      return { queryClient: { clear() {} } };
+    },
   );
   let events = 0;
   win.addEventListener(auth.AUTH_SESSION_CHANGED_EVENT, () => events++);

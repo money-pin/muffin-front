@@ -1,14 +1,16 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router-dom";
 
 import { initializeIosPush } from "@/lib/push/iosPush";
+import { initAnalytics } from "@/lib/analytics";
+import { queryClient } from "@/lib/queryClient";
 import { router } from "@/routes/router";
 
 import "./index.css";
 
-const queryClient = new QueryClient();
+initAnalytics();
 
 const disposeIosPush = initializeIosPush((path) => {
   void router.navigate(path, { replace: true });

@@ -5,6 +5,8 @@ interface GoogleLoginButtonProps {
   label: string;
   // 구글 로그인을 시작할 수 없을 때 안내 (Client ID 미설정 등)
   onUnavailable?: (message: string) => void;
+  // 누른 순간 알림 (로그인 시작 전, GA 기록 등)
+  onClick?: () => void;
 }
 
 const UNAVAILABLE_MESSAGE =
@@ -15,8 +17,10 @@ const UNAVAILABLE_MESSAGE =
 export default function GoogleLoginButton({
   label,
   onUnavailable,
+  onClick,
 }: GoogleLoginButtonProps) {
   const handleClick = () => {
+    onClick?.();
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
     if (!clientId) {
       console.warn(

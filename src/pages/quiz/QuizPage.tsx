@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 
 import type { TopBarOutletContext } from "@/layouts/TopBarLayout";
+import { track } from "@/lib/analytics";
 import { characterTypeToVariant, type CharacterVariant } from "@/lib/character";
 import { mypageQueryKeys, useMyHomeQuery } from "@/lib/mypageQueries";
 import QuizIntro from "@/pages/quiz/components/QuizIntro";
@@ -81,6 +82,19 @@ function QuizPage() {
     return resetTopBar;
   }, [setTopBar, resetTopBar, navigate]);
 
+  // 결과 화면을 처음 보여줄 때 한 번 완료 이벤트를 남긴다 (#337)
+  const hasTrackedCompleteRef = useRef(false);
+  const quizResult = phase === "result" ? resultQuery.data : undefined;
+  useEffect(() => {
+    if (!quizResult || hasTrackedCompleteRef.current) return;
+    hasTrackedCompleteRef.current = true;
+    track("quiz_complete", {
+      correct_count: quizResult.progress.correctCount,
+      total: quizResult.progress.totalCount,
+      reward: quizResult.reward.amount,
+    });
+  }, [quizResult]);
+
   const goHome = () => navigate("/home");
   // 퀴즈 보상을 받은 뒤 오늘 아직 투자 전이면 모의투자로 바로 보낸다 (#309)
   const todayInvestmentQuery = useTodayInvestmentQuery();
@@ -92,6 +106,7 @@ function QuizPage() {
   // 인트로 "시작" 시 진입 위치를 정한다. 재진입이면 이어 풀 문항(nextQuestionOrder,
   // 1-indexed)에 해당하는 quizOrder 위치부터, 아니면 0번부터 시작.
   const handleStart = () => {
+    track("quiz_start", { resume: isResume });
     const data = todayQuizQuery.data;
     if (isResume && data) {
       const resumeOrder = data.progress?.nextQuestionOrder ?? 1;
@@ -160,7 +175,14 @@ function QuizPage() {
         total={progress.totalCount}
         reward={reward.amount}
         onGoHome={goHome}
-        onGoInvest={canInvestToday ? () => navigate("/invest") : undefined}
+        onGoInvest={
+          canInvestToday
+            ? () => {
+                track("quiz_go_invest_click");
+                navigate("/invest");
+              }
+            : undefined
+        }
       />
     );
   }
@@ -193,6 +215,10 @@ function QuizPage() {
       {
         onSuccess: (data) => {
           setAttempt(data);
+          track("quiz_answer", {
+            question_order: currentQuestion.quizOrder,
+            correct: data.isCorrect,
+          });
           // 마지막 문제까지 풀면 오늘 학습 참여로 기록되므로, 스트릭이 걸린
           // 마이/홈 캐시(mypage/home)를 무효화해 요일 색칠이 바로 반영되게 한다.
           if (data.isLastQuestion) {

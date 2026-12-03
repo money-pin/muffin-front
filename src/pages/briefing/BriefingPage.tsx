@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api";
 
 import ErrorModal from "@/components/common/ErrorModal";
 import type { TopBarOutletContext } from "@/layouts/TopBarLayout";
+import { track } from "@/lib/analytics";
 import { isBriefingVisible } from "@/lib/briefingApi";
 import { DEFAULT_ERROR_MESSAGE } from "@/lib/errorMessages";
 import { useApiErrorModal } from "@/lib/useApiErrorModal";
@@ -77,6 +78,7 @@ export default function BriefingPage() {
     if (recordedDateRef.current === briefing.briefingDate) return;
     recordedDateRef.current = briefing.briefingDate;
     recordView(briefing.briefingDate);
+    track("briefing_view", { briefing_date: briefing.briefingDate });
   }, [briefing, isVisible, recordView]);
 
   if (isLoading) {
