@@ -15,7 +15,7 @@ const config: CapacitorConfig = {
     contentInset: "never",
   },
   plugins: {
-    // 앱 사용 중에는 배너·소리·배지를 표시하지 않는다 (#322).
+    // 시스템 배너·소리·배지는 끈다. 포그라운드에서는 앱 내부 배너만 표시한다 (#322).
     PushNotifications: { presentationOptions: [] },
     CapacitorHttp: {
       enabled: true,

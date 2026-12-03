@@ -7,6 +7,7 @@ import { initializeIosPush } from "@/lib/push/iosPush";
 import { initAnalytics } from "@/lib/analytics";
 import { queryClient } from "@/lib/queryClient";
 import { router } from "@/routes/router";
+import ForegroundNotificationBanner from "@/components/notifications/ForegroundNotificationBanner";
 
 import "./index.css";
 
@@ -21,6 +22,11 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <ForegroundNotificationBanner
+        onNavigate={(path) => {
+          void router.navigate(path);
+        }}
+      />
     </QueryClientProvider>
   </StrictMode>,
 );
