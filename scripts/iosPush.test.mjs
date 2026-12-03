@@ -415,6 +415,19 @@ async function runtime(native = true, failListener = false) {
         },
       },
       "@capacitor/push-notifications": { PushNotifications: plugin },
+      "@capacitor/app": {
+        App: {
+          addListener: async (_name, cb) => {
+            callbacks.set("appStateChange", cb);
+            return { remove: async () => removed.push("appStateChange") };
+          },
+          getState: async () => ({ isActive: true }),
+        },
+      },
+      "./foregroundNotificationStore": {
+        foregroundNotifications: { receive() {}, clear() {} },
+        setNotificationAppActive() {},
+      },
       "@/lib/auth": {
         AUTH_SESSION_CHANGED_EVENT: "session",
         getAccessToken: () => session,
@@ -486,7 +499,7 @@ test("native listeners precede registration; foreground/dismiss/malicious links 
     assert.equal(r.calls.filter((x) => x === "check").length, 2);
   } finally {
     dispose();
-    assert.equal(r.removed.length, 4);
+    assert.equal(r.removed.length, 5);
     r.restore();
   }
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 
 import type { TopBarOutletContext } from "@/layouts/TopBarLayout";
 import { track } from "@/lib/analytics";
@@ -16,31 +16,13 @@ import {
 } from "@/lib/socialLogin";
 import ErrorModal from "@/components/common/ErrorModal";
 import { getErrorMessage, type ErrorMessageInfo } from "@/lib/errorMessages";
-import {
-  updateNotificationSettings,
-  type NotificationSettings,
-} from "@/lib/mypageApi";
-import {
-  mypageQueryKeys,
-  useNotificationSettingsQuery,
-} from "@/lib/mypageQueries";
 import chevronRightIcon from "@/assets/icon-24px/chevron-right-thin.svg";
 
 import PrivacyPolicyModal from "@/pages/legal/PrivacyPolicyModal";
 
-import SettingToggle from "./components/SettingToggle";
-import IosPushPermissionCard from "./components/IosPushPermissionCard";
+import NotificationPreferences from "./components/NotificationPreferences";
 import ConfirmModal from "./components/ConfirmModal";
 import { APP_VERSION, CUSTOMER_INQUIRY_URL } from "./myData";
-
-type NotificationKey = keyof NotificationSettings;
-
-const NOTIFICATION_ROWS: { key: NotificationKey; label: string }[] = [
-  { key: "newsUpdate", label: "뉴스·브리핑 알림" },
-  { key: "dailyQuiz", label: "일일 퀴즈 알림" },
-  { key: "investResult", label: "투자 결과 알림" },
-  { key: "rankingChange", label: "랭킹 변동 알림" },
-];
 
 interface SectionProps {
   title: string;
@@ -93,16 +75,6 @@ function MySettingsPage() {
   const { setTopBar, resetTopBar } = useOutletContext<TopBarOutletContext>();
 
   const queryClient = useQueryClient();
-  const { data: notifications } = useNotificationSettingsQuery();
-  const { mutate: saveNotifications } = useMutation({
-    mutationFn: updateNotificationSettings,
-    // 실패 시 서버 상태로 되돌리기 위해 재조회
-    onError: () => {
-      void queryClient.invalidateQueries({
-        queryKey: mypageQueryKeys.notifications(),
-      });
-    },
-  });
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [logoutPending, setLogoutPending] = useState(false);
   const logoutInFlight = useRef(false);
@@ -185,35 +157,10 @@ function MySettingsPage() {
     return resetTopBar;
   }, [setTopBar, resetTopBar]);
 
-  const toggleNotification = (key: NotificationKey) => {
-    if (!notifications) return;
-    const next: NotificationSettings = {
-      ...notifications,
-      [key]: !notifications[key],
-    };
-    track("notification_setting_change", { setting: key, enabled: next[key] });
-    // 낙관적으로 즉시 반영 후 서버 저장
-    queryClient.setQueryData(mypageQueryKeys.notifications(), next);
-    saveNotifications(next);
-  };
-
   return (
     <div className="bg-neutral-0 flex flex-col gap-6 px-5 pt-2 pb-12">
       <Section title="알림 설정">
-        <IosPushPermissionCard />
-        {NOTIFICATION_ROWS.map(({ key, label }) => (
-          <div
-            key={key}
-            className="flex h-[56px] items-center justify-between border-b border-neutral-50 last:border-b-0"
-          >
-            <span className="text-body-14-md text-neutral-900">{label}</span>
-            <SettingToggle
-              checked={notifications?.[key] ?? false}
-              onToggle={() => toggleNotification(key)}
-              label={label}
-            />
-          </div>
-        ))}
+        <NotificationPreferences />
       </Section>
 
       <Section title="계정 설정">

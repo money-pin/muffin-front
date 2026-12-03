@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import {
   getIosPushStatus,
   isIosPushSupported,
-  requestIosPushPermission,
+  refreshIosPushRegistration,
   subscribeIosPush,
 } from "@/lib/push/iosPush";
 
@@ -35,11 +35,11 @@ export default function IosPushPermissionCard() {
         <button
           type="button"
           onClick={() => {
-            void requestIosPushPermission();
+            void refreshIosPushRegistration();
           }}
           className="text-body-14-bd text-primary min-h-11 self-start rounded-lg px-2"
         >
-          {status === "prompt" ? "기기 알림 켜기" : "알림 연결 다시 확인"}
+          알림 연결 다시 확인
         </button>
       )}
     </div>

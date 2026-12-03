@@ -153,6 +153,10 @@ export function createDeviceTokenRegistration(deps: Dependencies) {
     try {
       let permission = await deps.checkPermissions();
       if (!isCurrent()) return;
+      if (permission.receive === "error") {
+        status("error");
+        return;
+      }
       if (askPermission && permission.receive === "prompt") {
         requestInProgress = true;
         try {
