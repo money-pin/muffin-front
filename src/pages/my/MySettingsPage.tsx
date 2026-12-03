@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { TopBarOutletContext } from "@/layouts/TopBarLayout";
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { clearAccessToken, getAuthProvider } from "@/lib/auth";
 import { logout, withdraw } from "@/lib/authApi";
@@ -28,7 +29,7 @@ import PrivacyPolicyModal from "@/pages/legal/PrivacyPolicyModal";
 
 import SettingToggle from "./components/SettingToggle";
 import ConfirmModal from "./components/ConfirmModal";
-import { APP_VERSION } from "./myData";
+import { APP_VERSION, CUSTOMER_INQUIRY_URL } from "./myData";
 
 type NotificationKey = keyof NotificationSettings;
 
@@ -102,7 +103,11 @@ function MySettingsPage() {
     },
   });
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
-  const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
+  // 회원 탈퇴는 2단계 확인 (Figma): 재가입 제한 안내 → 최종 확인 (#333)
+  const [withdrawStep, setWithdrawStep] = useState<"notice" | "confirm" | null>(
+    null,
+  );
+  const closeWithdrawModal = () => setWithdrawStep(null);
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const [withdrawError, setWithdrawError] = useState<ErrorMessageInfo | null>(
     null,
@@ -110,6 +115,12 @@ function MySettingsPage() {
 
   // 로그아웃: 백엔드에서 토큰 무효화 후 로컬 토큰 삭제.
   // API가 실패해도 로컬은 비우고 로그인 화면으로 보낸다(세션 종료 보장).
+  // 구글폼은 새 창으로 연다. 앱(iOS)에서는 Capacitor가 사파리로 넘긴다
+  const openCustomerInquiry = () => {
+    track("customer_inquiry_click");
+    window.open(CUSTOMER_INQUIRY_URL, "_blank", "noopener,noreferrer");
+  };
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -117,6 +128,7 @@ function MySettingsPage() {
       // 무시 — 로컬 세션은 아래에서 정리
     }
     clearNotificationDestination();
+    track("logout");
     clearAccessToken();
     navigate("/login", { replace: true });
   };
@@ -133,7 +145,7 @@ function MySettingsPage() {
         } catch (error) {
           // 애플 로그인 창을 닫으면 탈퇴를 진행하지 않는다
           if (error instanceof SocialLoginCancelledError) {
-            setWithdrawModalOpen(false);
+            closeWithdrawModal();
             return;
           }
           throw error;
@@ -141,7 +153,7 @@ function MySettingsPage() {
       }
       await withdraw({ authorizationCode });
     } catch (error) {
-      setWithdrawModalOpen(false);
+      closeWithdrawModal();
       setWithdrawError(
         getErrorMessage(error instanceof ApiError ? error.code : "", {
           title: "회원 탈퇴에 실패했어요.",
@@ -154,6 +166,7 @@ function MySettingsPage() {
       return;
     }
     clearNotificationDestination();
+    track("account_delete");
     clearAccessToken();
     navigate("/login", { replace: true });
   };
@@ -169,6 +182,7 @@ function MySettingsPage() {
       ...notifications,
       [key]: !notifications[key],
     };
+    track("notification_setting_change", { setting: key, enabled: next[key] });
     // 낙관적으로 즉시 반영 후 서버 저장
     queryClient.setQueryData(mypageQueryKeys.notifications(), next);
     saveNotifications(next);
@@ -197,12 +211,12 @@ function MySettingsPage() {
         <LinkRow
           label="회원 탈퇴"
           danger
-          onClick={() => setWithdrawModalOpen(true)}
+          onClick={() => setWithdrawStep("notice")}
         />
       </Section>
 
       <Section title="고객지원">
-        <LinkRow label="고객 문의" />
+        <LinkRow label="고객 문의" onClick={openCustomerInquiry} />
       </Section>
 
       <Section title="약관 및 정책">
@@ -230,12 +244,23 @@ function MySettingsPage() {
         onConfirm={handleLogout}
       />
       <ConfirmModal
-        isOpen={withdrawModalOpen}
+        isOpen={withdrawStep === "notice"}
+        title="잠깐, 확인해 주세요."
+        description={
+          "탈퇴 후 30일 동안은 재가입이 불가능하며,\n해당 기간에는 계정을 다시 만들 수 없습니다."
+        }
+        confirmLabel="확인"
+        danger
+        onCancel={closeWithdrawModal}
+        onConfirm={() => setWithdrawStep("confirm")}
+      />
+      <ConfirmModal
+        isOpen={withdrawStep === "confirm"}
         title="정말 탈퇴하시겠어요?"
         description={"탈퇴 시 계정은 영구 삭제되며\n복구할 수 없습니다."}
         confirmLabel="탈퇴하기"
         danger
-        onCancel={() => setWithdrawModalOpen(false)}
+        onCancel={closeWithdrawModal}
         onConfirm={handleWithdraw}
       />
       <PrivacyPolicyModal

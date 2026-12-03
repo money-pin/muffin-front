@@ -93,7 +93,7 @@ export default function NewsPage() {
               }
             />
           </div>
-          <TodayBriefingCard briefing={briefing} />
+          <TodayBriefingCard briefing={briefing} source="news" />
         </section>
       )}
 

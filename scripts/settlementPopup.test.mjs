@@ -154,6 +154,10 @@ test("account identity uses Muffin JWT sub, survives refresh, clears on logout",
   const sandbox = {
     exports: {},
     atob,
+    require: (id) => {
+      assert.equal(id, "./queryClient");
+      return { queryClient: { clear() {} } };
+    },
     localStorage: {
       getItem: (k) => storage.get(k) ?? null,
       setItem: (k, v) => storage.set(k, v),

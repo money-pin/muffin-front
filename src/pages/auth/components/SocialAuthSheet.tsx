@@ -5,12 +5,15 @@ import BottomSheet from "@/components/common/BottomSheet";
 import GoogleLoginButton from "@/components/common/GoogleLoginButton";
 import SocialLoginButton from "@/components/common/SocialLoginButton";
 import { resolvePostLoginDestination } from "@/lib/notificationNavigation";
+import { track, trackAuth } from "@/lib/analytics";
+import type { AuthProvider } from "@/lib/auth";
 import { resolveEntryRoute } from "@/lib/mypageApi";
 import {
   isNativeApp,
   loginWithAppleNative,
   loginWithGoogleNative,
   loginWithKakaoNative,
+  getLoginErrorMessage,
   SocialLoginCancelledError,
 } from "@/lib/socialLogin";
 
@@ -64,28 +67,40 @@ export default function SocialAuthSheet({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isNative = isNativeApp();
 
-  const runNativeLogin = async (login: () => Promise<void>) => {
+  const runNativeLogin = async (
+    provider: AuthProvider,
+    login: () => Promise<void>,
+  ) => {
     if (isSubmitting) return;
     setNotice(null);
     setIsSubmitting(true);
     try {
       await login();
       const entryRoute = await resolveEntryRoute();
+      trackAuth(provider, entryRoute);
       navigate(resolvePostLoginDestination(entryRoute), { replace: true });
     } catch (error) {
       if (!(error instanceof SocialLoginCancelledError)) {
         setNotice({
           tone: "error",
-          message:
-            error instanceof Error && error.message
-              ? error.message
-              : "로그인에 실패했어요. 잠시 후 다시 시도해주세요.",
+          message: getLoginErrorMessage(
+            error,
+            "로그인에 실패했어요. 네트워크 상태를 확인하고 다시 시도해주세요.",
+          ),
         });
       }
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  // 어떤 로그인 버튼을 누르는지 (웹에서 앱 전용 버튼을 누른 수 포함, #337)
+  const trackClick = (method: AuthProvider) =>
+    track("auth_provider_click", {
+      mode,
+      method,
+      available: isNative || method === "google",
+    });
 
   const showAppOnly = (providerName: string) => {
     setNotice({
@@ -104,6 +119,7 @@ export default function SocialAuthSheet({
       isOpen={isOpen}
       onClose={handleClose}
       ariaLabel={copy.ariaLabel}
+      showHandle={false}
     >
       <div className="flex flex-col items-center gap-4 px-[21px] pb-[60px]">
         <h2 className="text-heading-20-bd text-center text-neutral-900">
@@ -117,33 +133,37 @@ export default function SocialAuthSheet({
             provider="kakao"
             label={`Kakao로 ${copy.action}`}
             disabled={isSubmitting}
-            onClick={() =>
-              isNative
-                ? void runNativeLogin(loginWithKakaoNative)
-                : showAppOnly("카카오")
-            }
+            onClick={() => {
+              trackClick("kakao");
+              if (isNative) void runNativeLogin("kakao", loginWithKakaoNative);
+              else showAppOnly("카카오");
+            }}
           />
           <SocialLoginButton
             provider="apple"
             label={`Apple로 ${copy.action}`}
             disabled={isSubmitting}
-            onClick={() =>
-              isNative
-                ? void runNativeLogin(loginWithAppleNative)
-                : showAppOnly("애플")
-            }
+            onClick={() => {
+              trackClick("apple");
+              if (isNative) void runNativeLogin("apple", loginWithAppleNative);
+              else showAppOnly("애플");
+            }}
           />
           {isNative ? (
             <SocialLoginButton
               provider="google"
               label={`Google로 ${copy.action}`}
               disabled={isSubmitting}
-              onClick={() => void runNativeLogin(loginWithGoogleNative)}
+              onClick={() => {
+                trackClick("google");
+                void runNativeLogin("google", loginWithGoogleNative);
+              }}
             />
           ) : (
             <GoogleLoginButton
               label={`Google로 ${copy.action}`}
               onUnavailable={(message) => setNotice({ tone: "error", message })}
+              onClick={() => trackClick("google")}
             />
           )}
         </div>

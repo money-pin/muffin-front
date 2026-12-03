@@ -13,15 +13,15 @@ muffin-front를 Capacitor 기반 하이브리드 iOS 앱으로 출시하기 위�
 
 ## 현재 상태
 
-| 항목                  | 값 / 상태                                           |
-| --------------------- | --------------------------------------------------- |
-| Bundle ID             | `kr.ai.muffin` (App Store 등록 후 변경 불가)        |
-| 앱 표시 이름          | 머핀                                                |
-| iOS 네이티브 프로젝트 | `ios/` 생성 완료 (SPM 방식)                         |
-| 지원 기기 / 방향      | 아이폰 전용 / 세로 고정                             |
-| 최소 iOS 버전         | 15.0                                                |
-| 클라우드 빌드 설정    | `codemagic.yaml`                                    |
-| 앱 아이콘·스플래시    | ⚠️ Capacitor 기본 이미지. 디자인 에셋으로 교체 필요 |
+| 항목                  | 값 / 상태                                                               |
+| --------------------- | ----------------------------------------------------------------------- |
+| Bundle ID             | `kr.ai.muffin` (App Store 등록 후 변경 불가)                            |
+| 앱 표시 이름          | 머핀                                                                    |
+| iOS 네이티브 프로젝트 | `ios/` 생성 완료 (SPM 방식)                                             |
+| 지원 기기 / 방향      | 아이폰 전용 / 세로 고정                                                 |
+| 최소 iOS 버전         | 15.0                                                                    |
+| 클라우드 빌드 설정    | `codemagic.yaml`                                                        |
+| 앱 아이콘·스플래시    | Figma 브랜딩 App Icon(흰 바탕 주황 M), 흰 바탕 워드마크 스플래시 (#341) |
 
 - 아이폰 전용으로 설정해 App Store 심사 때 아이패드 스크린샷이 필요하지 않습니다.
 - `ITSAppUsesNonExemptEncryption = false`: HTTPS만 사용하므로 수출 규정(암호화) 신고가 면제되어 TestFlight 업로드마다 질문이 뜨지 않습니다.
@@ -55,24 +55,42 @@ pnpm cap:sync   # = pnpm build && cap sync ios (웹 빌드 결과를 ios/에 복
 
 > **Apple Developer Program(유료, 연 $99) 가입이 먼저 필요합니다.** TestFlight는 유료 계정에서만 쓸 수 있습니다.
 
-### 1. Apple 쪽 준비 (계정 주인이 1회)
+Apple 개발자 팀은 계정 소유자가 가입해 두었고, 팀원은 App Store Connect **사용자 및 액세스** 초대로 들어옵니다.
+초대 메일은 **각자 Apple 계정 이메일**로 받아야 수락됩니다(3일 안에 수락). 개발자 사이트의 개인 계정 화면에 뜨는 "오늘 등록"(결제)은 누르지 않습니다.
 
-1. [Apple Developer Program](https://developer.apple.com/programs/) 가입
-2. **Certificates, Identifiers & Profiles → Identifiers**에서 App ID `kr.ai.muffin` 등록
-   - 필요 기능: Push Notifications, Sign in with Apple (해당 작업 시 체크)
-3. **App Store Connect → 앱 → 새로운 앱** 생성 (번들 ID `kr.ai.muffin`, 이름 머핀)
-   - 생성 후 **앱 정보 > Apple ID**(숫자)를 `codemagic.yaml`의 `APP_STORE_APPLE_ID`에 넣기
-4. **App Store Connect → 사용자 및 액세스 → 통합 → App Store Connect API**에서 키 생성
-   - 권한: 앱 관리(App Manager)
-   - `.p8` 파일, Issuer ID, Key ID를 보관 (`.p8`은 한 번만 다운로드됨)
+### 1. Apple 쪽 준비 (1회)
+
+개발자 사이트(Certificates, Identifiers & Profiles·Keys)는 개인 개발자 계정이라 **계정 소유자만** 들어갈 수 있습니다. App Store Connect 작업은 관리자 팀원도 할 수 있습니다.
+
+1. **개발자 사이트 → Certificates, Identifiers & Profiles → Identifiers → +** → App IDs → App
+   - Bundle ID: Explicit `kr.ai.muffin`
+   - Capabilities: **Sign In with Apple**(primary App ID), **Push Notifications**
+2. **App Store Connect → 앱 → + 신규 앱** (iOS, 이름 머핀, 기본 언어 한국어, 번들 ID `kr.ai.muffin`, SKU `muffin-ios`)
+   - 생성 후 **앱 정보 > 일반 정보 > Apple ID**(숫자)를 `codemagic.yaml`의 `APP_STORE_APPLE_ID`에 넣기
+3. **App Store Connect → 사용자 및 액세스 → 통합 → App Store Connect API**
+   - 처음 한 번은 **계정 소유자가 "액세스 요청"** 을 눌러야 키를 만들 수 있음
+   - 팀 키 생성: 이름 `Codemagic`, 액세스 **앱 관리자**(서명 오류가 나면 관리자)
+   - `.p8` 파일·Issuer ID·Key ID 보관 (`.p8`은 한 번만 다운로드됨, 단톡방·저장소에 올리지 않기)
 
 ### 2. Codemagic 쪽 준비 (1회)
 
 1. [Codemagic](https://codemagic.io) 가입 후 GitHub 저장소 `money-pin/muffin-front` 연결
-2. **Teams → Integrations → App Store Connect**에 1-4의 API 키 등록, 이름을 `muffin-asc`로 지정
-3. **환경 변수 그룹 `muffin_env`** 생성 후 웹 빌드에 필요한 값 등록
+2. **팀 설정 → Integrations → Developer Portal(App Store Connect) → Manage keys**에 1-3의 API 키 등록, 이름은 **`muffin-asc`** (codemagic.yaml이 이 이름을 찾음)
+3. **팀 설정 → codemagic.yaml settings → Code signing identities**
+   - **iOS certificates → Generate certificate**: `muffin-asc`로 **Apple Distribution** 인증서 생성
+   - 개발자 사이트 **Profiles → +**(개인 개발자 계정이라 **계정 소유자만** 가능) → App Store Connect → App ID `kr.ai.muffin` → 위 인증서 선택 → 이름 `Muffin AppStore`
+   - 다시 Codemagic **iOS provisioning profiles → Fetch profiles**에서 `Muffin AppStore` 추가
+   - 빌드 때 `xcode-project use-profiles`가 이 인증서·프로파일로 서명함 (자동 생성은 되지 않으므로 위 과정을 한 번 해야 함)
+4. **환경 변수 그룹 `muffin_env`** 생성 후 웹 빌드에 필요한 값 등록
    - `VITE_API_BASE_URL`, `VITE_GOOGLE_CLIENT_ID`
-4. 서명 인증서·프로파일은 Codemagic이 API 키로 자동 생성합니다(`xcode-project use-profiles`).
+
+### 푸시 알림 키 (APNs, 백엔드용)
+
+1. **개발자 사이트 → Keys → +** → Apple Push Notifications service (APNs) 체크 → `.p8` 다운로드(한 번만 가능)
+2. 백엔드 담당에게 **1:1로만** 전달해 서버 환경 변수에 넣음 (전달 후 메신저에서 삭제)
+   - `APNS_PRIVATE_KEY`: `.p8` 파일 전체를 base64 한 줄로 (`base64 -i AuthKey_XXXX.p8 | tr -d '\n'`)
+   - `APNS_KEY_ID`: 키 ID, `APPLE_TEAM_ID`: 팀 ID, `APPLE_BUNDLE_ID`: `kr.ai.muffin`
+3. 키가 여러 사람에게 퍼졌으면 출시 전에 Revoke 후 새로 발급
 
 ### 3. 빌드하고 아이폰에 설치
 

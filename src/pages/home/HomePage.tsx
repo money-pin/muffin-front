@@ -25,7 +25,11 @@ import {
 import { useInvestmentAssetQuery } from "@/pages/invest/investmentAssetQueries";
 import { useSettlementResultQuery } from "@/pages/invest/settlementResultQueries";
 import { useMyHomeQuery } from "@/lib/mypageQueries";
+import { setAnalyticsUserProperties, track } from "@/lib/analytics";
 import { characterTypeToVariant } from "@/lib/character";
+import { isBriefingVisible } from "@/lib/briefingApi";
+import { useBriefing } from "@/pages/briefing/briefingQueries";
+import TodayBriefingCard from "@/pages/news/components/TodayBriefingCard";
 import TodayNewsCarouselCard from "@/pages/news/components/TodayNewsCarouselCard";
 import { useTodayNews } from "@/pages/news/newsQueries";
 
@@ -77,6 +81,9 @@ function AccountHomePage({ accountId }: { accountId: string | null }) {
   const investmentAssetQuery = useInvestmentAssetQuery();
   const statsSummaryQuery = useStatsSummaryQuery();
   const todayNewsQuery = useTodayNews();
+  // 따끈한 금융 소식: 오늘의 브리핑이 공개됐으면 브리핑 카드, 아니면 오늘의 뉴스 (#333)
+  const { data: briefing } = useBriefing();
+  const showBriefing = isBriefingVisible(briefing);
 
   // 최근 투자 성과 상세는 시트를 열 때만 조회
   const recentDetailQuery = useStatsRecentDetailQuery(recentPerformanceOpen);
@@ -93,6 +100,14 @@ function AccountHomePage({ accountId }: { accountId: string | null }) {
     dailyChangeAmount: investmentAsset?.dailyChangeAmount ?? 0,
     isSettlementPending: Boolean(investmentAsset?.settlementPending),
   });
+
+  // 머핀 캐릭터 타입을 GA 사용자 속성으로 남겨 사용자군별로 본다 (#337)
+  const characterType = myHomeQuery.data?.character?.characterType;
+  useEffect(() => {
+    if (characterType) {
+      setAnalyticsUserProperties({ muffin_type: characterType.toLowerCase() });
+    }
+  }, [characterType]);
 
   const [investResultOpen, setInvestResultOpen] = useState(false);
   const resultShownRef = useRef(false);
@@ -166,6 +181,14 @@ function AccountHomePage({ accountId }: { accountId: string | null }) {
     resultShownRef.current = true;
 
     markSettlementSeen(accountId, settlementResult.date);
+    track("settlement_popup_view", {
+      result:
+        settlementResult.profit > 0
+          ? "profit"
+          : settlementResult.profit < 0
+            ? "loss"
+            : "even",
+    });
 
     // setState-in-effect 룰 회피: 팀 컨벤션대로 queueMicrotask로 감싼다
     const revision = getAuthSessionRevision();
@@ -230,14 +253,25 @@ function AccountHomePage({ accountId }: { accountId: string | null }) {
           isOpen={investResultOpen}
           onClose={() => setInvestResultOpen(false)}
           result={settlementResult}
-          onBriefingClick={() => navigate("/briefing")}
-          onDetailClick={() => navigate("/invest/stats")}
+          onBriefingClick={() => {
+            track("settlement_popup_click", { target: "briefing" });
+            navigate("/briefing");
+          }}
+          onDetailClick={() => {
+            track("settlement_popup_click", { target: "detail" });
+            navigate("/invest/stats");
+          }}
         />
       )}
 
       <div className="mt-7 flex flex-1 flex-col gap-9 rounded-t-[24px] bg-white pt-6 pb-9 shadow-[0_-3px_5px_-3px_rgba(0,0,0,0.08)]">
         <div className="px-5">
-          <QuizBanner onClick={() => navigate("/quiz")} />
+          <QuizBanner
+            onClick={() => {
+              track("home_quiz_banner_click");
+              navigate("/quiz");
+            }}
+          />
         </div>
 
         <section className="flex flex-col gap-2">
@@ -256,7 +290,11 @@ function AccountHomePage({ accountId }: { accountId: string | null }) {
             />
           </div>
 
-          {todayNewsList.length > 0 ? (
+          {showBriefing && briefing ? (
+            <div className="px-5">
+              <TodayBriefingCard briefing={briefing} source="home" />
+            </div>
+          ) : todayNewsList.length > 0 ? (
             <Carousel>
               {todayNewsList.map((news) => (
                 <TodayNewsCarouselCard key={news.newsId} news={news} />

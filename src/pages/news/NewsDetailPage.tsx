@@ -8,6 +8,7 @@ import bookmarkLineWhite from "@/assets/icon-24px/bookmark-line-white.svg";
 import chevronLeftIcon from "@/assets/icon-28px/chevron-left.svg";
 import wordSaveActiveIcon from "@/assets/icon-28px/wordsave-active.svg";
 import wordSaveIcon from "@/assets/icon-28px/wordsave.svg";
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { DEFAULT_ERROR_MESSAGE } from "@/lib/errorMessages";
 import { useApiErrorModal } from "@/lib/useApiErrorModal";
@@ -186,6 +187,10 @@ export default function NewsDetailPage() {
     if (detail && !hasReadRef.current) {
       hasReadRef.current = true;
       readNews();
+      track("news_view", {
+        news_id: detail.newsId,
+        category: detail.categoryName ?? "none",
+      });
     }
   }, [detail, readNews]);
 
@@ -208,6 +213,10 @@ export default function NewsDetailPage() {
 
   const handleBookmarkClick = () => {
     if (!detail || isScrapPending) return;
+    track("news_scrap", {
+      news_id: detail.newsId,
+      scrapped: !detail.isScrapped,
+    });
     toggleScrap(!detail.isScrapped);
   };
 
@@ -222,6 +231,7 @@ export default function NewsDetailPage() {
     toggleTermSave(nextSaved, {
       // 저장(false→true)에 성공했을 때만 토스트 노출. 해제는 조용히 처리.
       onSuccess: () => {
+        track("term_save", { term_id: savedTermId, saved: nextSaved });
         if (!nextSaved) return;
         setSavedToast({ id: ++toastIdRef.current, undoTermId: savedTermId });
       },
@@ -252,6 +262,15 @@ export default function NewsDetailPage() {
     impactData?.sectorImpacts ?? [],
   );
   const handleSectorGuess = (sectorCode: string, guess: SectorGuess) => {
+    const impact = predictionSectors.find(
+      (sector) => sector.sectorCode === sectorCode,
+    )?.impact;
+    track("sector_predict", {
+      news_id: idNum,
+      sector: sectorCode,
+      // 강한 상승(STRONG_POSITIVE)도 상승으로 본다 (SectorPredictionCard와 같은 기준)
+      correct: (guess === "POSITIVE") === Boolean(impact?.endsWith("POSITIVE")),
+    });
     const next = { ...sectorGuesses, [sectorCode]: guess };
     saveSectorGuesses(idNum, next);
     setGuessesByNews((current) => ({ ...current, [idNum]: next }));
@@ -329,7 +348,11 @@ export default function NewsDetailPage() {
                   <button
                     key={`${segment.termId}-${index}`}
                     type="button"
-                    onClick={() => setSelectedTermId(segment.termId as number)}
+                    onClick={() => {
+                      const termId = segment.termId as number;
+                      track("term_view", { term_id: termId });
+                      setSelectedTermId(termId);
+                    }}
                     className="text-primary inline cursor-pointer underline underline-offset-2"
                   >
                     {segment.text}
@@ -413,7 +436,10 @@ export default function NewsDetailPage() {
           <section className="w-full bg-neutral-50/80 px-5 pt-7 pb-10">
             <NewsFlowCta
               type={flowCta}
-              onClick={() => navigate(flowCta === "quiz" ? "/quiz" : "/invest")}
+              onClick={() => {
+                track("news_flow_cta_click", { target: flowCta });
+                navigate(flowCta === "quiz" ? "/quiz" : "/invest");
+              }}
             />
           </section>
         )}
