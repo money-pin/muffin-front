@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import BottomSheet from "@/components/common/BottomSheet";
 import GoogleLoginButton from "@/components/common/GoogleLoginButton";
 import SocialLoginButton from "@/components/common/SocialLoginButton";
+import { resolvePostLoginDestination } from "@/lib/notificationNavigation";
 import { track, trackAuth } from "@/lib/analytics";
 import type { AuthProvider } from "@/lib/auth";
 import { resolveEntryRoute } from "@/lib/mypageApi";
@@ -77,7 +78,7 @@ export default function SocialAuthSheet({
       await login();
       const entryRoute = await resolveEntryRoute();
       trackAuth(provider, entryRoute);
-      navigate(entryRoute, { replace: true });
+      navigate(resolvePostLoginDestination(entryRoute), { replace: true });
     } catch (error) {
       if (!(error instanceof SocialLoginCancelledError)) {
         setNotice({

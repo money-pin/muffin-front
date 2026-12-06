@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { readGoogleCallback } from "@/lib/google";
+import { resolvePostLoginDestination } from "@/lib/notificationNavigation";
 import { trackAuth } from "@/lib/analytics";
 import { resolveEntryRoute } from "@/lib/mypageApi";
 import { exchangeSocialToken, getLoginErrorMessage } from "@/lib/socialLogin";
@@ -33,7 +34,7 @@ export default function GoogleCallbackPage() {
         await exchangeSocialToken("google", { idToken });
         const entryRoute = await resolveEntryRoute();
         trackAuth("google", entryRoute);
-        navigate(entryRoute, { replace: true });
+        navigate(resolvePostLoginDestination(entryRoute), { replace: true });
       } catch (error) {
         const state: AuthErrorState = {
           authError: getLoginErrorMessage(error, DEFAULT_ERROR_MESSAGE),

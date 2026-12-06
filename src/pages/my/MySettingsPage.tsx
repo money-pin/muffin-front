@@ -7,6 +7,7 @@ import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { clearAccessToken, getAuthProvider } from "@/lib/auth";
 import { logout, withdraw } from "@/lib/authApi";
+import { clearNotificationDestination } from "@/lib/notificationNavigation";
 import {
   getAppleWithdrawalCode,
   isNativeApp,
@@ -126,6 +127,7 @@ function MySettingsPage() {
     } catch {
       // 무시 — 로컬 세션은 아래에서 정리
     }
+    clearNotificationDestination();
     track("logout");
     clearAccessToken();
     navigate("/login", { replace: true });
@@ -163,6 +165,7 @@ function MySettingsPage() {
       );
       return;
     }
+    clearNotificationDestination();
     track("account_delete");
     clearAccessToken();
     navigate("/login", { replace: true });
