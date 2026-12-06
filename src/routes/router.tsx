@@ -32,6 +32,18 @@ export const router = createBrowserRouter([
   {
     element: <MobileLayout />,
     children: [
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: "__dev/notifications",
+              lazy: async () => ({
+                Component: (
+                  await import("@/pages/_showcase/NotificationPreviewPage")
+                ).default,
+              }),
+            },
+          ]
+        : []),
       { path: "notifications/open", element: <NotificationOpenPage /> },
       // 공개 라우트 (로그인 불필요)
       {

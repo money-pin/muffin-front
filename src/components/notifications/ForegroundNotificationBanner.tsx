@@ -1,16 +1,16 @@
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { foregroundNotifications } from "@/lib/push/foregroundNotificationStore";
+import type { createForegroundNotifications } from "@/lib/push/foregroundNotification";
 
 export default function ForegroundNotificationBanner({
   onNavigate,
+  store = foregroundNotifications,
 }: {
   onNavigate: (path: string) => void;
+  store?: ReturnType<typeof createForegroundNotifications>;
 }) {
-  const notification = useSyncExternalStore(
-    foregroundNotifications.subscribe,
-    foregroundNotifications.getSnapshot,
-  );
+  const notification = useSyncExternalStore(store.subscribe, store.getSnapshot);
   if (!notification) return null;
   return createPortal(
     <div className="pointer-events-none fixed top-[calc(var(--safe-top)+8px)] left-1/2 z-[70] w-full max-w-[var(--max-width-app)] -translate-x-1/2 px-5">
@@ -19,18 +19,18 @@ export default function ForegroundNotificationBanner({
           key={notification.id}
           type="button"
           onClick={() =>
-            foregroundNotifications.activate(notification.id, (path) =>
+            store.activate(notification.id, (path) =>
               onNavigate(`/notifications/open?url=${encodeURIComponent(path)}`),
             )
           }
-          onPointerEnter={foregroundNotifications.pause}
-          onPointerLeave={foregroundNotifications.resume}
-          onFocus={foregroundNotifications.pause}
-          onBlur={foregroundNotifications.resume}
+          onPointerEnter={store.pause}
+          onPointerLeave={store.resume}
+          onFocus={store.pause}
+          onBlur={store.resume}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.stopPropagation();
-              foregroundNotifications.clear();
+              store.clear();
             }
           }}
           className="focus-visible:outline-primary pointer-events-auto flex min-h-14 w-full flex-col justify-center gap-0.5 rounded-xl bg-neutral-100 px-4 py-3 text-left text-neutral-900 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2"
