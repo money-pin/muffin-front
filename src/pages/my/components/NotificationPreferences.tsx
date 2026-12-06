@@ -18,7 +18,7 @@ import {
   requestIosPushPermission,
 } from "@/lib/push/iosPush";
 import NotificationPermissionPrompt from "@/components/notifications/NotificationPermissionPrompt";
-import Modal from "@/components/common/Modal";
+import NotificationPermissionDeniedModal from "@/components/notifications/NotificationPermissionDeniedModal";
 import IosPushPermissionCard from "./IosPushPermissionCard";
 import SettingToggle from "./SettingToggle";
 
@@ -146,27 +146,10 @@ export default function NotificationPreferences() {
           }}
         />
       )}
-      <Modal
+      <NotificationPermissionDeniedModal
         isOpen={denied}
         onClose={() => setDenied(false)}
-        ariaLabel="알림이 꺼져 있어요"
-      >
-        <h2 className="text-heading-20-bd text-neutral-900">
-          알림이 꺼져 있어요.
-        </h2>
-        <p className="text-body-14-md mt-3 break-keep text-neutral-600">
-          기기 설정에서 허용해 주세요.
-          <br />
-          iPhone 설정 → 알림 → 머핀
-        </p>
-        <button
-          type="button"
-          onClick={() => setDenied(false)}
-          className="text-body-16-bd-tighter bg-primary mt-6 min-h-12 w-full rounded-xl text-white"
-        >
-          확인
-        </button>
-      </Modal>
+      />
     </>
   );
 }

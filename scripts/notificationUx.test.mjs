@@ -434,7 +434,7 @@ function preferencesSetup({
       };
     if (id === "@/components/notifications/NotificationPermissionPrompt")
       return { __esModule: true, default: prompt };
-    if (id === "@/components/common/Modal")
+    if (id === "@/components/notifications/NotificationPermissionDeniedModal")
       return { __esModule: true, default: modal };
     if (id === "./IosPushPermissionCard")
       return { __esModule: true, default: () => {} };
