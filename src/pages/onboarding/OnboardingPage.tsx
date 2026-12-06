@@ -1,6 +1,13 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { resolvePostLoginDestination } from "@/lib/notificationNavigation";
+import { getAccountId, getAuthSessionRevision } from "@/lib/auth";
+import {
+  isIosPushSupported,
+  requestIosPushPermission,
+} from "@/lib/push/iosPush";
+import { completeInitialNotificationConsent } from "@/lib/push/notificationConsent";
+import NotificationPermissionPrompt from "@/components/notifications/NotificationPermissionPrompt";
 
 import Indicator from "@/components/common/Indicator";
 import MuffinVideo from "@/components/common/MuffinVideo";
@@ -17,7 +24,11 @@ import {
 } from "@/lib/authApi";
 import { setAnalyticsUserProperties, track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
-import { getMyHome, updateNickname } from "@/lib/mypageApi";
+import {
+  getMyHome,
+  updateNickname,
+  updateNotificationSettings,
+} from "@/lib/mypageApi";
 import { NICKNAME_INVALID_TEXT } from "@/lib/nickname";
 import chevronLeftIcon from "@/assets/icon-28px/chevron-left.svg";
 
@@ -88,6 +99,12 @@ function OnboardingPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [notificationConsent, setNotificationConsent] = useState<{
+    accountId: string;
+    revision: number;
+  } | null>(null);
+  const finishOnboarding = () =>
+    navigate(resolvePostLoginDestination("/home"), { replace: true });
   // 닉네임은 닉네임 화면의 [완료]에서 바로 저장한다. 실패하면 그 화면에 머문다 (#334 리뷰)
   const [savedNickname, setSavedNickname] = useState<string>();
   const [isSavingNickname, setIsSavingNickname] = useState(false);
@@ -108,6 +125,15 @@ function OnboardingPage() {
       return;
     }
     if (isSubmitting) return;
+    const sessionAccount = getAccountId();
+    const sessionRevision = getAuthSessionRevision();
+    const assertSession = () => {
+      if (
+        sessionAccount !== getAccountId() ||
+        sessionRevision !== getAuthSessionRevision()
+      )
+        throw new Error("Onboarding session changed");
+    };
 
     // 설문으로 정해진 캐릭터를 로컬에 먼저 저장(홈·마이·퀴즈 즉시 공유)
     const muffin = resolveOnboardingResult(answers);
@@ -125,6 +151,7 @@ function OnboardingPage() {
     setIsSubmitting(true);
     setSubmitError("");
     try {
+      let completedNow = false;
       // 이미 캐릭터/완료가 있는 계정은 409로 실패할 수 있으나,
       // 최종 판단은 아래 getMyHome 검증에 맡기고 개별 실패는 삼킨다.
       try {
@@ -137,22 +164,32 @@ function OnboardingPage() {
       } catch {
         // 이미 캐릭터가 있거나 일시 오류 — 완료 검증으로 판단
       }
+      assertSession();
       try {
         await completeOnboarding();
+        completedNow = true;
       } catch {
         // 이미 완료됐을 수 있음 — 완료 검증으로 판단
       }
+      assertSession();
 
       // 서버 기준 완료 검증: 온보딩 미완료면 409로 throw되고,
       // 200이어도 캐릭터가 없으면(캐릭터 저장 실패) 완료로 보지 않는다.
       const home = await getMyHome();
+      assertSession();
       if (!home.character) {
         throw new Error("온보딩 캐릭터가 저장되지 않았습니다.");
       }
 
       track("onboarding_complete", { muffin_type: muffin });
       setAnalyticsUserProperties({ muffin_type: muffin });
-      navigate(resolvePostLoginDestination("/home"), { replace: true });
+      const accountId = getAccountId();
+      if (completedNow && isIosPushSupported() && accountId) {
+        setNotificationConsent({
+          accountId,
+          revision: getAuthSessionRevision(),
+        });
+      } else finishOnboarding();
     } catch {
       setSubmitError("온보딩 완료에 실패했어요. 잠시 후 다시 시도해주세요.");
     } finally {
@@ -215,6 +252,20 @@ function OnboardingPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-white">
+      {notificationConsent && (
+        <NotificationPermissionPrompt
+          onClose={finishOnboarding}
+          onAllow={() =>
+            completeInitialNotificationConsent({
+              request: requestIosPushPermission,
+              save: updateNotificationSettings,
+              isCurrent: () =>
+                getAccountId() === notificationConsent.accountId &&
+                getAuthSessionRevision() === notificationConsent.revision,
+            })
+          }
+        />
+      )}
       <header className="relative flex h-14 shrink-0 items-center px-5">
         {/* Figma: welcome 스텝만 뒤로가기 없음 */}
         {step !== "welcome" && (
