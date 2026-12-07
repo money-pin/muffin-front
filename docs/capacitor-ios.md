@@ -143,7 +143,17 @@ Apple 개발자 팀은 계정 소유자가 가입해 두었고, 팀원은 App St
 
 ### 3. 빌드하고 아이폰에 설치
 
-1. Codemagic에서 `iOS TestFlight` 워크플로를 `ios` 브랜치로 **Start build** ([브랜치 전략](branch-strategy.md))
+1. 둘 중 하나로 빌드를 시작합니다 ([브랜치 전략](branch-strategy.md)).
+   - Codemagic 계정이 있으면: `iOS TestFlight` 워크플로를 `ios` 브랜치로 **Start build**
+   - Codemagic 계정이 없으면: `ios` 브랜치 최신 커밋에 `ios-build-날짜` 태그를 올립니다 (#350).
+     ```bash
+     git fetch origin ios
+     git tag ios-build-20261207 origin/ios   # 같은 날 또 빌드하면 ios-build-20261207-2
+     git push origin ios-build-20261207
+     ```
+     GitHub 웹에서는 **Releases → Draft a new release → Choose a tag**에 새 태그 이름을 쓰고 Target을 `ios`로 고른 뒤 게시해도 됩니다.
+     `ios`에 없는 커밋에 태그를 달면 첫 단계에서 빌드가 멈춥니다.
+     Codemagic 무료 시간(월 500분, 1회 약 15분)을 쓰므로 고칠 것을 모아서 올립니다.
 2. 빌드가 끝나면 App Store Connect의 TestFlight에 자동 업로드됩니다(처리까지 수 분~수십 분).
 3. 아이폰에 **TestFlight** 앱 설치 → 테스터로 초대받은 계정으로 로그인 → 머핀 설치
    - 팀원은 App Store Connect **TestFlight → 내부 테스트** 그룹에 추가
