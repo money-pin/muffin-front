@@ -1,12 +1,22 @@
 # Codemagic: Mac 없이 클라우드에서 iOS 앱을 빌드해 TestFlight로 올린다. (#264)
 # 처음 연결하는 방법은 docs/capacitor-ios.md "클라우드 빌드" 참고.
-# ios 브랜치에서 개발하므로 머지마다 빌드하지 않고, 배포할 때 Codemagic 화면에서
-# ios 브랜치로 직접 실행한다. (#303) 브랜치 규칙은 docs/branch-strategy.md 참고.
+# ios 브랜치에서 개발하므로 머지마다 빌드하지 않는다. 배포할 때 Codemagic 화면에서
+# ios 브랜치로 직접 실행하거나 (#303), ios 커밋에 ios-build-* 태그를 올린다 (#350).
+# 브랜치 규칙은 docs/branch-strategy.md 참고.
 workflows:
   ios-testflight:
     name: iOS TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 60
+    # Codemagic 계정이 없어도 GitHub에 태그를 올리면 빌드된다 (#350)
+    # 예: git tag ios-build-20261207 origin/ios && git push origin ios-build-20261207
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "ios-build-*"
+          include: true
+      cancel_previous_builds: false
     integrations:
       # Codemagic Teams > Integrations > App Store Connect에 등록한 API 키 이름
       app_store_connect: muffin-asc
@@ -32,6 +42,16 @@ workflows:
         # App Store Connect '앱 정보 > Apple ID' (#342). 빌드 번호 자동 증가에 사용
         APP_STORE_APPLE_ID: 6841957915
     scripts:
+      - name: 태그 빌드는 ios 브랜치 커밋인지 확인
+        # 태그 빌드일 때만 확인한다. 다른 브랜치 커밋에 태그를 달면 빌드를 멈춘다 (#350)
+        script: |
+          if [ -n "$CM_TAG" ]; then
+            git fetch --quiet origin ios
+            git merge-base --is-ancestor HEAD FETCH_HEAD || {
+              echo "태그 $CM_TAG 가 ios 브랜치 커밋이 아닙니다. ios 커밋에 태그를 다시 달아주세요."
+              exit 1
+            }
+          fi
       - name: 의존성 설치
         script: |
           corepack enable
