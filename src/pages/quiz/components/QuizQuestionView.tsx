@@ -42,7 +42,8 @@ export default function QuizQuestionView({
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-56px)] flex-col px-5 pb-12">
+    // 화면 높이는 상단바(56px)와 상태바(--safe-top)를 뺀 만큼 (#359)
+    <div className="flex min-h-[calc(100dvh-56px-var(--safe-top))] flex-col px-5">
       <QuizStepIndicator total={total} currentIndex={index} />
 
       <p className="text-heading-20-bd mt-4 whitespace-pre-line text-neutral-900">
@@ -63,8 +64,9 @@ export default function QuizQuestionView({
         ))}
       </div>
 
+      {/* 문제·보기가 길어도 제출하기가 항상 보이게 화면 아래에 붙인다 (#359) */}
       {!submitted && (
-        <div className="mt-auto">
+        <div className="sticky bottom-0 -mx-5 mt-auto bg-white px-5 pt-4 pb-[max(48px,calc(var(--safe-bottom)+16px))]">
           {submitError && (
             <p className="text-body-14-md text-positive mb-3 text-center">
               {submitError}

@@ -9,7 +9,7 @@ export default function QuizCompletedView({
   onGoHome,
 }: QuizCompletedViewProps) {
   return (
-    <div className="flex min-h-[calc(100dvh-56px)] flex-col px-5 pb-12">
+    <div className="flex min-h-[calc(100dvh-56px-var(--safe-top))] flex-col px-5 pb-[max(48px,calc(var(--safe-bottom)+16px))]">
       <div className="flex flex-1 flex-col items-center justify-center">
         <div
           aria-hidden="true"
