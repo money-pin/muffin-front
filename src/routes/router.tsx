@@ -8,7 +8,6 @@ import RedirectIfAuth from "@/routes/RedirectIfAuth";
 
 import { lazyPage } from "./lazyPage";
 import RouteErrorPage from "./RouteErrorPage";
-import RouteLoadingFallback from "./RouteLoadingFallback";
 
 import SplashPage from "@/pages/auth/SplashPage";
 import NotFoundPage from "@/pages/NotFoundPage";
@@ -17,7 +16,8 @@ export const router = createBrowserRouter([
   {
     element: <MobileLayout />,
     errorElement: <RouteErrorPage />,
-    HydrateFallback: RouteLoadingFallback,
+    // 화면 코드를 받는 동안 별도의 새 로딩 UI는 표시하지 않는다.
+    HydrateFallback: () => null,
     children: [
       ...(import.meta.env.DEV
         ? [

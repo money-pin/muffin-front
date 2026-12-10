@@ -242,11 +242,12 @@ test("a delayed import exposes pending state and completes without changing the 
   }
 });
 
-test("static route error recovery can reload the original URL or open home", async () => {
+test("route failures reuse the existing common error modal", async () => {
   let reloaded = 0;
-  let focused = 0;
-  let effect;
+  const destinations = [];
   const exports = {};
+  const ErrorModal = () => null;
+  const commonCopy = { title: "공통 오류", primaryLabel: "다시 시도" };
   vm.runInNewContext(
     compile(
       await readFile(
@@ -261,39 +262,38 @@ test("static route error recovery can reload the original URL or open home", asy
           reload: () => {
             reloaded++;
           },
+          replace: (path) => destinations.push(path),
         },
       },
       require: (id) => {
         if (id === "react/jsx-runtime") return jsxRuntime;
-        if (id === "react")
-          return {
-            useEffect: (callback) => {
-              effect = callback;
-            },
-            useRef: () => ({
-              current: {
-                focus: () => {
-                  focused++;
-                },
-              },
-            }),
-          };
+        if (id === "@/components/common/ErrorModal")
+          return { __esModule: true, default: ErrorModal };
+        if (id === "@/lib/errorMessages")
+          return { DEFAULT_ERROR_MESSAGE: commonCopy };
         throw new Error(id);
       },
     },
   );
-  const tree = exports.default();
-  const flatten = (node) =>
-    Array.isArray(node)
-      ? node.flatMap(flatten)
-      : node && typeof node === "object"
-        ? [node, ...flatten(node.props?.children)]
-        : [];
-  const elements = flatten(tree);
-  elements.find((node) => node.type === "button").props.onClick();
-  effect();
+  const modal = exports.default();
+  assert.equal(modal.type, ErrorModal);
+  assert.equal(modal.props.isOpen, true);
+  assert.equal(modal.props.autoFocusPrimaryAction, true);
+  assert.equal(modal.props.info.title, commonCopy.title);
+  assert.equal(modal.props.info.secondaryLabel, "홈으로");
+  modal.props.onPrimaryAction();
+  modal.props.onSecondaryAction();
+  modal.props.onClose();
   assert.equal(reloaded, 1);
-  assert.equal(focused, 1);
-  assert.equal(elements.find((node) => node.type === "a").props.href, "/home");
-  assert.ok(elements.some((node) => node.props?.role === "alert"));
+  assert.deepEqual(destinations, ["/home", "/home"]);
+});
+
+test("no new skeleton or progress bar is added to route loading", async () => {
+  assert.equal(setup().routes[0].HydrateFallback(), null);
+  const layout = await readFile(
+    new URL("../src/layouts/MobileLayout.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.ok(!layout.includes("useNavigation"));
+  assert.ok(!layout.includes('role="progressbar"'));
 });
