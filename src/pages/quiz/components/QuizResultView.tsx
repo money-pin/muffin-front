@@ -41,7 +41,7 @@ export default function QuizResultView({
   }, []);
 
   return (
-    <div className="flex min-h-[calc(100dvh-56px)] flex-col px-5 pb-12">
+    <div className="flex min-h-[calc(100dvh-56px-var(--safe-top))] flex-col px-5 pb-[max(48px,calc(var(--safe-bottom)+16px))]">
       <div className="flex flex-col items-center pt-10">
         <div className="relative" style={{ width: size, height: size }}>
           <svg width={size} height={size} className="-rotate-90">
