@@ -130,6 +130,7 @@ export const router = createBrowserRouter([
               {
                 path: "quiz",
                 element: <QuizPage />,
+                handle: { fitViewport: true },
               },
               // 오늘의 브리핑 (?date=YYYY-MM-DD로 특정 날짜)
               {

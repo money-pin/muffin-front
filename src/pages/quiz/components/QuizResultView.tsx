@@ -41,7 +41,7 @@ export default function QuizResultView({
   }, []);
 
   return (
-    <div className="flex min-h-[calc(100dvh-56px)] flex-col px-5 pb-12">
+    <div className="flex min-h-[calc(100dvh-var(--safe-top)-56px)] flex-col px-5 pb-[max(48px,calc(var(--safe-bottom)+16px))]">
       <div className="flex flex-col items-center pt-10">
         <div className="relative" style={{ width: size, height: size }}>
           <svg width={size} height={size} className="-rotate-90">
@@ -116,7 +116,7 @@ export default function QuizResultView({
         </div>
       )}
 
-      <div className="mt-auto flex flex-col gap-4">
+      <div className="mt-auto flex shrink-0 flex-col gap-4 pt-6">
         {onGoInvest && (
           <Button onClick={onGoInvest}>받은 머니로 투자하러 가기</Button>
         )}

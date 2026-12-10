@@ -22,11 +22,11 @@ export default function QuizIntro({
   startLabel = "퀴즈 시작하기",
 }: QuizIntroProps) {
   return (
-    <div className="flex min-h-[calc(100dvh-56px)] flex-col px-5 pb-12">
+    <div className="flex min-h-[calc(100dvh-var(--safe-top)-56px)] flex-col px-5 pb-[max(48px,calc(var(--safe-bottom)+16px))]">
       <div className="flex flex-1 flex-col items-center justify-center gap-10">
         <MuffinVideo
           src={QUIZ_CHARACTER_VIDEOS[character]}
-          className="aspect-square w-[calc(min(100vw,var(--max-width-app))*0.8)] object-contain"
+          className="aspect-square w-[min(calc(min(100vw,var(--max-width-app))*0.8),36dvh)] object-contain"
         />
         <p className="text-heading-20-bd text-center break-keep whitespace-pre-line text-neutral-900">
           {/* 닉네임이 없으면 이름 없이 기본 문구만 보여준다 (#331) */}

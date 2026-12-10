@@ -6,6 +6,7 @@ import ScrollToTop from "@/routes/ScrollToTop";
 // - statusBarBg: 상태바 뒤 배경색. 기본은 흰색이고, 화면 배경이 다르면 맞춘다
 export interface SafeAreaHandle {
   fullBleed?: boolean;
+  fitViewport?: boolean;
   statusBarBg?: string;
 }
 
@@ -13,14 +14,22 @@ function useSafeAreaHandle(): SafeAreaHandle {
   const matches = useMatches();
   for (let index = matches.length - 1; index >= 0; index -= 1) {
     const handle = matches[index].handle as SafeAreaHandle | undefined;
-    if (handle?.fullBleed !== undefined || handle?.statusBarBg) return handle;
+    if (
+      handle?.fullBleed !== undefined ||
+      handle?.statusBarBg ||
+      handle?.fitViewport !== undefined
+    )
+      return handle;
   }
   return {};
 }
 
 function MobileLayout() {
-  const { fullBleed = false, statusBarBg = "var(--color-neutral-0)" } =
-    useSafeAreaHandle();
+  const {
+    fullBleed = false,
+    fitViewport = false,
+    statusBarBg = "var(--color-neutral-0)",
+  } = useSafeAreaHandle();
 
   return (
     <div
@@ -35,7 +44,9 @@ function MobileLayout() {
           className="fixed top-0 left-1/2 z-40 h-[var(--safe-top)] w-full max-w-[var(--max-width-app)] -translate-x-1/2"
         />
       )}
-      <div className="mx-auto min-h-dvh w-full max-w-[var(--max-width-app)] bg-white">
+      <div
+        className={`mx-auto w-full max-w-[var(--max-width-app)] bg-white ${fitViewport && !fullBleed ? "min-h-[calc(100dvh-var(--safe-top))]" : "min-h-dvh"}`}
+      >
         <Outlet />
       </div>
     </div>

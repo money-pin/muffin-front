@@ -19,11 +19,11 @@ export default function QuizFeedbackSheet({
 }: QuizFeedbackSheetProps) {
   return (
     <div
-      className={`fixed bottom-0 left-1/2 z-40 w-full max-w-[var(--max-width-app)] -translate-x-1/2 rounded-t-[20px] px-5 pt-6 pb-[42px] shadow-[0px_0px_8px_rgba(0,0,0,0.2)] ${
+      className={`fixed bottom-0 left-1/2 z-40 flex max-h-[calc(100dvh-var(--safe-top)-56px)] w-full max-w-[var(--max-width-app)] -translate-x-1/2 flex-col overflow-hidden rounded-t-[20px] px-5 pt-6 pb-[max(42px,calc(var(--safe-bottom)+16px))] shadow-[0px_0px_8px_rgba(0,0,0,0.2)] ${
         isCorrect ? "bg-green-100" : "bg-positive-50"
       }`}
     >
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
         <span className="flex h-6 w-6 items-center justify-center">
           <svg
             aria-hidden="true"
@@ -64,13 +64,13 @@ export default function QuizFeedbackSheet({
       </div>
 
       {!isCorrect && (
-        <p className="text-body-16-md-tighter mt-3 text-neutral-900">
+        <p className="text-body-16-md-tighter mt-3 shrink-0 text-neutral-900">
           정답: {answerLabel}
         </p>
       )}
 
-      <div className="mt-4 rounded-[12px] border border-neutral-100 bg-white p-4">
-        <div className="flex items-center gap-1">
+      <div className="mt-4 min-h-0 overflow-y-auto overscroll-contain rounded-[12px] border border-neutral-100 bg-white p-4">
+        <div className="flex shrink-0 items-center gap-1">
           <svg
             aria-hidden="true"
             width="20"
@@ -93,7 +93,7 @@ export default function QuizFeedbackSheet({
         </p>
       </div>
 
-      <Button onClick={onNext} className="mt-4">
+      <Button onClick={onNext} className="mt-4 shrink-0">
         {isLast ? "결과 보기" : "다음 문제"}
       </Button>
     </div>

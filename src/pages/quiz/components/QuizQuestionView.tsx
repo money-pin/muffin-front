@@ -42,7 +42,7 @@ export default function QuizQuestionView({
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-56px)] flex-col px-5 pb-12">
+    <div className="flex min-h-[calc(100dvh-var(--safe-top)-56px)] flex-col px-5 pb-[max(48px,calc(var(--safe-bottom)+16px))]">
       <QuizStepIndicator total={total} currentIndex={index} />
 
       <p className="text-heading-20-bd mt-4 whitespace-pre-line text-neutral-900">
@@ -64,7 +64,7 @@ export default function QuizQuestionView({
       </div>
 
       {!submitted && (
-        <div className="mt-auto">
+        <div className="mt-auto pt-6">
           {submitError && (
             <p className="text-body-14-md text-positive mb-3 text-center">
               {submitError}
