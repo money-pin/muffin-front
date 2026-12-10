@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+import { manageVideoPlayback } from "@/lib/mediaPlayback";
+
 interface MuffinVideoProps {
   src: string;
   className?: string;
@@ -13,9 +16,16 @@ export default function MuffinVideo({
   className = "",
   ariaLabel = "머핀 캐릭터 애니메이션",
 }: MuffinVideoProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video) return manageVideoPlayback(video);
+  }, [src]);
   return (
     <video
+      ref={videoRef}
       src={src}
+      preload="metadata"
       autoPlay
       loop
       muted

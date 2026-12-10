@@ -17,6 +17,10 @@ export default function QuizBanner({ onClick }: QuizBannerProps) {
       <span className="flex items-center gap-4">
         <img
           src={quizImage}
+          width={45}
+          height={45}
+          loading="lazy"
+          decoding="async"
           alt=""
           aria-hidden="true"
           className="h-[45px] w-[45px] shrink-0"

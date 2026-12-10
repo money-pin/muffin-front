@@ -32,6 +32,10 @@ export default function NewsFlowCta({ type, onClick }: NewsFlowCtaProps) {
         {type === "quiz" ? (
           <img
             src={quizImage}
+            width={45}
+            height={45}
+            loading="lazy"
+            decoding="async"
             alt=""
             aria-hidden="true"
             className="size-[45px] shrink-0"

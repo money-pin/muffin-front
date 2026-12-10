@@ -6,31 +6,18 @@ import TopBarLayout from "@/layouts/TopBarLayout";
 import RequireAuth from "@/routes/RequireAuth";
 import RedirectIfAuth from "@/routes/RedirectIfAuth";
 
+import { lazyPage } from "./lazyPage";
+import RouteErrorPage from "./RouteErrorPage";
+
 import SplashPage from "@/pages/auth/SplashPage";
-import StartPage from "@/pages/auth/StartPage";
-import GoogleCallbackPage from "@/pages/auth/GoogleCallbackPage";
-import IntroPage from "@/pages/auth/intro/IntroPage";
-import OnboardingPage from "@/pages/onboarding/OnboardingPage";
-import HomePage from "@/pages/home/HomePage";
-import NewsPage from "@/pages/news/NewsPage";
-import NewsDetailPage from "@/pages/news/NewsDetailPage";
-import QuizPage from "@/pages/quiz/QuizPage";
-import BriefingPage from "@/pages/briefing/BriefingPage";
-import InvestLayout from "@/pages/invest/InvestLayout";
-import InvestPage from "@/pages/invest/trade/InvestPage";
-import StatsPage from "@/pages/invest/stats/StatsPage";
-import ProfitHistoryPage from "@/pages/invest/stats/ProfitHistoryPage";
-import RankingPage from "@/pages/invest/ranking/RankingPage";
-import MyPage from "@/pages/my/MyPage";
-import MySettingsPage from "@/pages/my/MySettingsPage";
-import MyStoragePage from "@/pages/my/MyStoragePage";
-import ShowcasePage from "@/pages/_showcase/ShowcasePage";
 import NotFoundPage from "@/pages/NotFoundPage";
-import NotificationOpenPage from "@/pages/NotificationOpenPage";
 
 export const router = createBrowserRouter([
   {
     element: <MobileLayout />,
+    errorElement: <RouteErrorPage />,
+    // 화면 코드를 받는 동안 별도의 새 로딩 UI는 표시하지 않는다.
+    HydrateFallback: () => null,
     children: [
       ...(import.meta.env.DEV
         ? [
@@ -44,7 +31,10 @@ export const router = createBrowserRouter([
             },
           ]
         : []),
-      { path: "notifications/open", element: <NotificationOpenPage /> },
+      {
+        path: "notifications/open",
+        lazy: lazyPage(() => import("@/pages/NotificationOpenPage")),
+      },
       // 공개 라우트 (로그인 불필요)
       {
         path: "splash",
@@ -54,7 +44,7 @@ export const router = createBrowserRouter([
       // 구글 로그인 후 돌아오는 주소 (Google Cloud Console 리디렉션 URI와 일치해야 함)
       {
         path: "auth/google/callback",
-        element: <GoogleCallbackPage />,
+        lazy: lazyPage(() => import("@/pages/auth/GoogleCallbackPage")),
       },
       // 시작(로그인)·서비스 소개 — 이미 로그인했으면 홈으로
       {
@@ -63,12 +53,12 @@ export const router = createBrowserRouter([
           {
             path: "login",
             handle: { fullBleed: true },
-            element: <StartPage />,
+            lazy: lazyPage(() => import("@/pages/auth/StartPage")),
           },
           {
             path: "intro",
             handle: { fullBleed: true },
-            element: <IntroPage />,
+            lazy: lazyPage(() => import("@/pages/auth/intro/IntroPage")),
           },
         ],
       },
@@ -82,45 +72,51 @@ export const router = createBrowserRouter([
           },
           {
             path: "onboarding",
-            element: <OnboardingPage />,
+            lazy: lazyPage(() => import("@/pages/onboarding/OnboardingPage")),
           },
           {
             path: "news/:newsId",
-            element: <NewsDetailPage />,
+            lazy: lazyPage(() => import("@/pages/news/NewsDetailPage")),
           },
           {
             element: <NavLayout />,
             children: [
               {
                 path: "home",
-                element: <HomePage />,
+                lazy: lazyPage(() => import("@/pages/home/HomePage")),
               },
               {
                 path: "news",
-                element: <NewsPage />,
+                lazy: lazyPage(() => import("@/pages/news/NewsPage")),
                 handle: { statusBarBg: "var(--color-neutral-50)" },
               },
               {
                 path: "invest",
-                element: <InvestLayout />,
+                lazy: lazyPage(() => import("@/pages/invest/InvestLayout")),
                 children: [
                   {
                     index: true,
-                    element: <InvestPage />,
+                    lazy: lazyPage(
+                      () => import("@/pages/invest/trade/InvestPage"),
+                    ),
                   },
                   {
                     path: "stats",
-                    element: <StatsPage />,
+                    lazy: lazyPage(
+                      () => import("@/pages/invest/stats/StatsPage"),
+                    ),
                   },
                   {
                     path: "ranking",
-                    element: <RankingPage />,
+                    lazy: lazyPage(
+                      () => import("@/pages/invest/ranking/RankingPage"),
+                    ),
                   },
                 ],
               },
               {
                 path: "my",
-                element: <MyPage />,
+                lazy: lazyPage(() => import("@/pages/my/MyPage")),
               },
             ],
           },
@@ -129,31 +125,33 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: "quiz",
-                element: <QuizPage />,
+                lazy: lazyPage(() => import("@/pages/quiz/QuizPage")),
                 handle: { fitViewport: true },
               },
               // 오늘의 브리핑 (?date=YYYY-MM-DD로 특정 날짜)
               {
                 path: "briefing",
-                element: <BriefingPage />,
+                lazy: lazyPage(() => import("@/pages/briefing/BriefingPage")),
               },
               {
                 path: "invest/profit-history",
-                element: <ProfitHistoryPage />,
+                lazy: lazyPage(
+                  () => import("@/pages/invest/stats/ProfitHistoryPage"),
+                ),
               },
               {
                 path: "my/settings",
-                element: <MySettingsPage />,
+                lazy: lazyPage(() => import("@/pages/my/MySettingsPage")),
               },
               {
                 path: "my/storage",
-                element: <MyStoragePage />,
+                lazy: lazyPage(() => import("@/pages/my/MyStoragePage")),
               },
             ],
           },
           {
             path: "showcase",
-            element: <ShowcasePage />,
+            lazy: lazyPage(() => import("@/pages/_showcase/ShowcasePage")),
           },
         ],
       },
