@@ -99,7 +99,6 @@ test("all existing route paths and static safe-area handles are retained", () =>
       "/my/storage",
       "/news",
       "/news/:newsId",
-      "/notifications/open",
       "/onboarding",
       "/quiz",
       "/showcase",
@@ -123,15 +122,6 @@ test("all existing route paths and static safe-area handles are retained", () =>
   );
   assert.ok(routes[0].errorElement);
   assert.equal(typeof routes[0].HydrateFallback, "function");
-});
-
-test("notification preview is registered only in development", () => {
-  assert.ok(!routePaths(setup().routes).includes("/__dev/notifications"));
-  assert.ok(
-    routePaths(setup({ development: true }).routes).includes(
-      "/__dev/notifications",
-    ),
-  );
 });
 
 test("only splash and not-found pages are eagerly imported", () => {
@@ -168,10 +158,6 @@ for (const [path, module] of [
     "@/pages/briefing/BriefingPage",
   ],
   ["/quiz", "@/pages/quiz/QuizPage"],
-  [
-    "/notifications/open?url=muffin%3A%2F%2Fquiz%2Ftoday",
-    "@/pages/NotificationOpenPage",
-  ],
   ["/invest", "@/pages/invest/trade/InvestPage"],
   ["/invest/stats", "@/pages/invest/stats/StatsPage"],
   ["/invest/ranking", "@/pages/invest/ranking/RankingPage"],
