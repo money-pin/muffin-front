@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -10,6 +11,11 @@ import { router } from "@/routes/router";
 import ForegroundNotificationBanner from "@/components/notifications/ForegroundNotificationBanner";
 
 import "./index.css";
+
+// iOS 앱에서만 하단 내비게이션의 추가 여백을 줄인다.
+document.documentElement.dataset.nativePlatform = Capacitor.isNativePlatform()
+  ? Capacitor.getPlatform()
+  : "web";
 
 initAnalytics();
 

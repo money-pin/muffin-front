@@ -180,6 +180,12 @@
   :root {
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --bottom-nav-height: 80px;
+  }
+
+  :root[data-native-platform="ios"] {
+    /* 기존 버튼 60px + 상단 여백 4px. 홈 인디케이터 여백은 별도로 유지한다. */
+    --bottom-nav-height: 64px;
   }
 
   /* Invest Asset Colors */
