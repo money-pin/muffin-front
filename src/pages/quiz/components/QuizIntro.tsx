@@ -14,6 +14,8 @@ interface QuizIntroProps {
 
 // Figma 퀴즈 인트로: 캐릭터 + 인사 문구 + 시작/나중에 버튼
 // 캐릭터는 서버값(홈·마이와 일치)을 prop으로 받는다.
+// 화면 높이는 상단바·상태바를 뺀 만큼, 캐릭터는 화면이 짧은 기기에서 버튼을 밀어내지 않게
+// 너비 80%와 화면 높이 36% 중 작은 값으로 맞춘다 (#359)
 export default function QuizIntro({
   nickname,
   character,
@@ -22,7 +24,7 @@ export default function QuizIntro({
   startLabel = "퀴즈 시작하기",
 }: QuizIntroProps) {
   return (
-    <div className="flex min-h-[calc(100dvh-var(--safe-top)-56px)] flex-col px-5 pb-[max(48px,calc(var(--safe-bottom)+16px))]">
+    <div className="flex min-h-[calc(100dvh-56px-var(--safe-top))] flex-col px-5 pb-[max(48px,calc(var(--safe-bottom)+16px))]">
       <div className="flex flex-1 flex-col items-center justify-center gap-10">
         <MuffinVideo
           src={QUIZ_CHARACTER_VIDEOS[character]}

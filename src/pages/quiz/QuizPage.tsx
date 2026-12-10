@@ -29,7 +29,7 @@ function QuizStateMessage({
   onRetry?: () => void;
 }) {
   return (
-    <div className="flex min-h-[calc(100dvh-var(--safe-top)-56px)] flex-col items-center justify-center gap-4 px-5">
+    <div className="flex min-h-[calc(100dvh-56px-var(--safe-top))] flex-col items-center justify-center gap-4 px-5">
       <p className="text-body-14-md text-center whitespace-pre-line text-neutral-400">
         {children}
       </p>
