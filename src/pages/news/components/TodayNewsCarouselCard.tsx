@@ -49,6 +49,8 @@ export default function TodayNewsCarouselCard({
       <div className="relative h-[201px] w-full overflow-hidden rounded-[8px] bg-neutral-700">
         <img
           src={getNewsCategoryImage(news.categoryName)}
+          loading="lazy"
+          decoding="async"
           alt=""
           aria-hidden="true"
           className="size-full object-cover"
