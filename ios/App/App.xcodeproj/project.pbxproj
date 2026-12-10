@@ -306,7 +306,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GOOGLE_IOS_URL_SCHEME = "com.googleusercontent.apps.33246503339-lvcq3fir358bancppob1umlbq3jnh9na";
+				GOOGLE_IOS_URL_SCHEME = "com.googleusercontent.apps.33246503339-t0a6a1a1e0hb86r4nstk2m42gdjj4k7s";
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				KAKAO_NATIVE_APP_KEY = 736e3d66fe47ab13b822bdf690b583dd;
@@ -332,7 +332,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GOOGLE_IOS_URL_SCHEME = "com.googleusercontent.apps.33246503339-lvcq3fir358bancppob1umlbq3jnh9na";
+				GOOGLE_IOS_URL_SCHEME = "com.googleusercontent.apps.33246503339-t0a6a1a1e0hb86r4nstk2m42gdjj4k7s";
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				KAKAO_NATIVE_APP_KEY = 736e3d66fe47ab13b822bdf690b583dd;
