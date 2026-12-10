@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate, useMatches } from "react-router-dom";
 import {
   useCallback,
   useMemo,
@@ -25,6 +25,11 @@ export interface TopBarOutletContext {
 
 function TopBarLayout() {
   const navigate = useNavigate();
+  const matches = useMatches();
+  const fitViewport = matches.some(
+    (match) =>
+      (match.handle as { fitViewport?: boolean } | undefined)?.fitViewport,
+  );
   const [topBar, setTopBar] = useState<TopBarOptions>({});
 
   const resetTopBar = useCallback(() => {
@@ -56,7 +61,9 @@ function TopBarLayout() {
         />
       </div>
 
-      <main className="min-h-dvh pt-14">
+      <main
+        className={`pt-14 ${fitViewport ? "min-h-[calc(100dvh-var(--safe-top))]" : "min-h-dvh"}`}
+      >
         <Outlet context={outletContext} />
       </main>
     </>

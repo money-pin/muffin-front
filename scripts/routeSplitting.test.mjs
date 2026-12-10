@@ -122,6 +122,9 @@ test("all existing route paths and static safe-area handles are retained", () =>
     "var(--color-neutral-50)",
   );
   assert.ok(routes[0].errorElement);
+  const quizRoute = all.find((route) => route.path === "quiz");
+  assert.equal(quizRoute.handle.fitViewport, true);
+  assert.equal(typeof quizRoute.lazy, "function");
   assert.equal(typeof routes[0].HydrateFallback, "function");
 });
 

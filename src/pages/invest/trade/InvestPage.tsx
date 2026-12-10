@@ -338,7 +338,9 @@ function InvestPage() {
         ? "editCancel"
         : "purchase";
 
-  const tradePageBottomPadding = hasAssetCountBar ? "pb-[300px]" : "pb-[176px]";
+  const tradePageBottomPadding = hasAssetCountBar
+    ? "pb-[calc(var(--bottom-nav-height)+220px)]"
+    : "pb-[calc(var(--bottom-nav-height)+96px)]";
 
   const handleAssetClick = (assetId: InvestAssetId) => {
     const asset = assetById.get(assetId);
@@ -470,7 +472,7 @@ function InvestPage() {
 
   if (screenMode === "weekend") {
     return (
-      <div className="-mb-[80px] flex flex-1 flex-col">
+      <div className="-mb-[var(--bottom-nav-height)] flex flex-1 flex-col">
         <InvestWeekendClosedPage />
       </div>
     );
@@ -479,7 +481,7 @@ function InvestPage() {
   //로딩 임시
   if (todayInvestmentQuery.isPending && !todayInvestmentData) {
     return (
-      <div className="-mb-[80px] flex flex-1 items-center justify-center bg-[var(--color-neutral-50)] px-5">
+      <div className="-mb-[var(--bottom-nav-height)] flex flex-1 items-center justify-center bg-[var(--color-neutral-50)] px-5">
         <p className="text-body-14-md text-neutral-400">
           오늘 투자 현황을 불러오는 중이에요.
         </p>
@@ -490,7 +492,7 @@ function InvestPage() {
   if (todayInvestmentQuery.isError && !todayInvestmentData) {
     return (
       <>
-        <div className="-mb-[80px] flex flex-1 bg-[var(--color-neutral-50)] px-5" />
+        <div className="-mb-[var(--bottom-nav-height)] flex flex-1 bg-[var(--color-neutral-50)] px-5" />
         {apiErrorModal}
       </>
     );
@@ -502,7 +504,7 @@ function InvestPage() {
     !sectorData
   ) {
     return (
-      <div className="-mb-[80px] flex flex-1 items-center justify-center bg-[var(--color-neutral-50)] px-5">
+      <div className="-mb-[var(--bottom-nav-height)] flex flex-1 items-center justify-center bg-[var(--color-neutral-50)] px-5">
         <p className="text-body-14-md text-neutral-400">
           투자 항목을 불러오는 중이에요.
         </p>
@@ -513,7 +515,7 @@ function InvestPage() {
   if (screenMode === "trade" && investmentSectorsQuery.isError && !sectorData) {
     return (
       <>
-        <div className="-mb-[80px] flex flex-1 bg-[var(--color-neutral-50)] px-5" />
+        <div className="-mb-[var(--bottom-nav-height)] flex flex-1 bg-[var(--color-neutral-50)] px-5" />
         {apiErrorModal}
       </>
     );
@@ -524,7 +526,7 @@ function InvestPage() {
       {screenMode === "status" ? (
         <div
           aria-busy={todayInvestmentQuery.isFetching}
-          className="-mb-[80px] flex flex-1 flex-col"
+          className="-mb-[var(--bottom-nav-height)] flex flex-1 flex-col"
         >
           {queryFailureNotice && (
             <div className="bg-neutral-50 px-5 pt-5">{queryFailureNotice}</div>
@@ -544,7 +546,7 @@ function InvestPage() {
           data-invest-trade
           aria-busy={todayInvestmentQuery.isFetching}
           className={[
-            "-mb-[80px] flex flex-1 flex-col gap-5 bg-[var(--color-neutral-50)] px-5 pt-6 [overflow-anchor:none]",
+            "-mb-[var(--bottom-nav-height)] flex flex-1 flex-col gap-5 bg-[var(--color-neutral-50)] px-5 pt-6 [overflow-anchor:none]",
             tradePageBottomPadding,
           ].join(" ")}
         >
