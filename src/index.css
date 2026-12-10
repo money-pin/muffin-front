@@ -329,6 +329,16 @@
   }
 }
 
+/* 머핀 캐릭터 영상 (#361): iOS 저전력 모드에서 자동재생이 막히면 뜨는 기본 재생 버튼을 숨긴다.
+   그동안은 poster(첫 장면)가 정지 화면으로 보인다. */
+.muffin-video::-webkit-media-controls,
+.muffin-video::-webkit-media-controls-start-playback-button,
+.muffin-video::-webkit-media-controls-play-button,
+.muffin-video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
 /* Safe Area (#271): MobileLayout이 상단에 --safe-top만큼 여백을 두므로, 화면 높이를 채우는
    min-h-dvh는 그만큼 빼야 내용이 짧은 화면에서 불필요한 스크롤이 생기지 않는다.
    웹에서는 --safe-top이 0이라 기존과 같다. 상태바 영역까지 그리는 화면(시작·스플래시)은
