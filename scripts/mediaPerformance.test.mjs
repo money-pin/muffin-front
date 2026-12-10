@@ -115,6 +115,20 @@ test("autoplay rejection is caught without a page error", async () => {
   s.cleanup();
 });
 
+test("blocked autoplay retries once on the first tap and cleans up", async () => {
+  const s = setup({ observerAvailable: false, rejectPlay: true });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(s.handlers.has("touchend"));
+  assert.ok(s.handlers.has("click"));
+  s.handlers.get("touchend")();
+  assert.equal(s.count().played, 2);
+  assert.equal(s.handlers.has("touchend"), false);
+  assert.equal(s.handlers.has("click"), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  s.cleanup();
+  assert.equal(s.handlers.size, 0);
+});
+
 test("cleanup disconnects listeners and ignores stale callbacks", () => {
   const s = setup();
   s.intersect(true);
@@ -136,6 +150,8 @@ test("media keeps iOS inline autoplay attributes and defers decorative image dec
     "muted",
     "playsInline",
     'preload="metadata"',
+    "poster={VIDEO_POSTERS[src]}",
+    "muffin-video",
   ])
     assert.ok(video.includes(attribute));
   for (const file of [
