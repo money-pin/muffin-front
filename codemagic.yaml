@@ -36,7 +36,7 @@ workflows:
         # 카카오 네이티브 앱 키 (카카오 디벨로퍼스 > 앱 키)
         VITE_KAKAO_NATIVE_APP_KEY: 736e3d66fe47ab13b822bdf690b583dd
         # 구글 iOS OAuth 클라이언트 ID (번들 ID kr.ai.muffin)
-        VITE_GOOGLE_IOS_CLIENT_ID: 33246503339-lvcq3fir358bancppob1umlbq3jnh9na.apps.googleusercontent.com
+        VITE_GOOGLE_IOS_CLIENT_ID: 33246503339-t0a6a1a1e0hb86r4nstk2m42gdjj4k7s.apps.googleusercontent.com
         # Google Analytics(GA4) 웹 스트림 측정 ID (#325). 웹과 같은 스트림에 app_platform=ios로 보낸다
         VITE_GA_MEASUREMENT_ID: G-HPLXLFVEYX
         # App Store Connect '앱 정보 > Apple ID' (#342). 빌드 번호 자동 증가에 사용
