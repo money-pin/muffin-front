@@ -19,7 +19,6 @@ import {
 } from "@/lib/push/iosPush";
 import NotificationPermissionPrompt from "@/components/notifications/NotificationPermissionPrompt";
 import NotificationPermissionDeniedModal from "@/components/notifications/NotificationPermissionDeniedModal";
-import IosPushPermissionCard from "./IosPushPermissionCard";
 import SettingToggle from "./SettingToggle";
 
 type Key = keyof NotificationSettings;
@@ -92,7 +91,6 @@ export default function NotificationPreferences() {
   };
   return (
     <>
-      <IosPushPermissionCard />
       {query.isError && (
         <div role="alert" className="text-body-14-md py-3 text-neutral-600">
           알림 설정을 불러오지 못했어요.
@@ -123,7 +121,8 @@ export default function NotificationPreferences() {
             label={label}
             checked={
               Boolean(settings?.[key]) &&
-              (!isIosPushSupported() || permission === "granted")
+              (!isIosPushSupported() ||
+                (permission !== "prompt" && permission !== "denied"))
             }
             disabled={!settings || query.isFetching || busy}
             onToggle={() => void toggle(key)}

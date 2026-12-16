@@ -362,6 +362,7 @@ const preferencesCode = await compile(
 function preferencesSetup({
   permission: initialPermission = "granted",
   fail = false,
+  requestPermission,
 } = {}) {
   let permission = initialPermission,
     session = 1,
@@ -429,15 +430,16 @@ function preferencesSetup({
         subscribeIosNotificationPermission() {},
         isIosPushSupported: () => true,
         checkIosNotificationPermission: async () => permission,
-        requestIosPushPermission: () =>
-          assert.fail("Must wait for explicit allow"),
+        requestIosPushPermission: async () => {
+          if (!requestPermission) assert.fail("Must wait for explicit allow");
+          permission = await requestPermission();
+          return permission;
+        },
       };
     if (id === "@/components/notifications/NotificationPermissionPrompt")
       return { __esModule: true, default: prompt };
     if (id === "@/components/notifications/NotificationPermissionDeniedModal")
       return { __esModule: true, default: modal };
-    if (id === "./IosPushPermissionCard")
-      return { __esModule: true, default: () => {} };
     if (id === "./SettingToggle") return { __esModule: true, default: toggle };
     throw Error(id);
   }).default;
@@ -516,6 +518,7 @@ test("failed initial settings fetch disables switches and exposes retry", () => 
   const s = preferencesSetup();
   s.query.data = undefined;
   s.query.isError = true;
+  assert.equal(s.controls().length, 4);
   assert.ok(s.controls().every((node) => node.props.disabled));
   assert.ok(
     s
@@ -524,4 +527,49 @@ test("failed initial settings fetch disables switches and exposes retry", () => 
         (node) => node.type === "button" && node.props.children === "다시 시도",
       ),
   );
+});
+
+test("unknown OS permission does not misrepresent saved preferences as OFF", () => {
+  for (const permission of ["checking", "error"]) {
+    const s = preferencesSetup({ permission });
+    assert.deepEqual(
+      s.controls().map((node) => node.props.checked),
+      Object.values(s.initial),
+    );
+    assert.equal(s.writes.length, 0);
+    s.setPermission("granted");
+    assert.deepEqual(
+      s.controls().map((node) => node.props.checked),
+      Object.values(s.initial),
+    );
+  }
+});
+
+test("allowing a selected toggle still changes only that preference", async () => {
+  const s = preferencesSetup({
+    permission: "prompt",
+    requestPermission: async () => "granted",
+  });
+  s.controls()[1].props.onToggle();
+  await settle();
+  await s
+    .render()
+    .find((node) => node.type === s.prompt)
+    .props.onAllow();
+  assert.equal(s.writes.length, 1);
+  assert.deepEqual(s.query.data, { ...s.initial, dailyQuiz: true });
+});
+
+test("settings retain the existing four switches without a device-status card", async () => {
+  const source = await readFile(
+    new URL(
+      "../src/pages/my/components/NotificationPreferences.tsx",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  assert.ok(!source.includes("IosPushPermissionCard"));
+  assert.ok(!source.includes("permissionPromptOpen"));
+  assert.ok(!source.includes("확인 불가"));
+  assert.equal(preferencesSetup().controls().length, 4);
 });
