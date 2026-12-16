@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 type BadgeVariant = "orange" | "gray" | "positive" | "negative";
 
-type BadgeSize = "sm" | "md" | "category";
+type BadgeSize = "sm" | "md" | "category" | "newsCategory";
 
 interface BadgeProps {
   children: ReactNode;
@@ -31,6 +31,7 @@ export default function Badge({
     sm: "px-2 py-0.5 text-caption-12-md-tighter",
     md: "h-[22px] gap-1 pl-1.5 pr-1 py-1 text-caption-12-bd",
     category: "h-6 px-2 py-1 text-caption-12-bd",
+    newsCategory: "h-[22px] w-[45px] shrink-0 text-caption-12-md-tighter",
   };
 
   return (

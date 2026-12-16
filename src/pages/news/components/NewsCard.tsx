@@ -80,7 +80,9 @@ export default function NewsCard({
 
           <div className="flex h-[22px] w-full items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <Badge variant="orange">{displayCategoryName}</Badge>
+              <Badge variant="orange" size="newsCategory">
+                {displayCategoryName}
+              </Badge>
               <span className="text-caption-12-md shrink-0 text-neutral-400">
                 {formatRelativeDate(publishedAt)}
               </span>
