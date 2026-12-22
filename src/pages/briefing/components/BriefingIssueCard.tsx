@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import BriefingCategoryChip from "@/components/briefing/BriefingCategoryChip";
 
 import type { BriefingIssue } from "@/lib/briefingApi";
 
@@ -7,7 +8,7 @@ interface BriefingIssueCardProps {
 }
 
 // 브리핑 이슈 카드 (Figma 런칭 전 수정 > 브리핑)
-// 제목 · 요약 · "그래서 나한테는?" · 관련 섹터 칩 · [뉴스보기]
+// 제목 · 요약 · "그래서 나한테는?" · 뉴스 카테고리 칩 · [뉴스보기]
 export default function BriefingIssueCard({ issue }: BriefingIssueCardProps) {
   const canOpenArticle = issue.articleAvailable && issue.newsId != null;
 
@@ -37,17 +38,13 @@ export default function BriefingIssueCard({ issue }: BriefingIssueCardProps) {
             </div>
           )}
 
-          {issue.sectors.length > 0 && (
-            <ul className="flex flex-wrap items-center gap-2">
-              {issue.sectors.map((sector) => (
-                <li
-                  key={sector.sectorCode}
-                  className="text-caption-12-md-tighter flex h-[22px] min-w-[26px] items-center justify-center rounded-[4px] bg-neutral-50 px-2 text-neutral-700"
-                >
-                  {sector.sectorName}
-                </li>
-              ))}
-            </ul>
+          {issue.categoryName && (
+            <div className="flex flex-wrap items-center gap-2">
+              <BriefingCategoryChip
+                categoryName={issue.categoryName}
+                appearance="detail"
+              />
+            </div>
           )}
         </div>
       </div>

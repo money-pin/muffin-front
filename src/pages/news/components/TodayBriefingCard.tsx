@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import BriefingCategoryChip from "@/components/briefing/BriefingCategoryChip";
 
 import { track } from "@/lib/analytics";
 import type { BriefingResponse } from "@/lib/briefingApi";
@@ -11,7 +12,7 @@ interface TodayBriefingCardProps {
 
 // 뉴스 탭 상단 "오늘의 브리핑" 카드 (Figma 런칭 전 수정 > 뉴스)
 // 오늘의 한 줄 + 이슈 3개. 누르면 브리핑 화면으로 이동한다.
-// 이슈 칩은 브리핑 응답에 카테고리가 없어 첫 번째 관련 섹터 이름을 쓴다.
+// 상세 브리핑과 동일하게 뉴스 카테고리만 칩에 표시한다.
 export default function TodayBriefingCard({
   briefing,
   source,
@@ -26,21 +27,14 @@ export default function TodayBriefingCard({
         {briefing.headline}
       </p>
       <ul className="flex flex-col gap-3">
-        {briefing.issues.map((issue) => {
-          const chip = issue.sectors[0]?.sectorName;
-          return (
-            <li key={issue.order} className="flex items-center gap-1">
-              {chip && (
-                <span className="bg-secondary-100 text-caption-12-md-tighter text-primary flex h-[22px] min-w-[45px] shrink-0 items-center justify-center rounded-[4px] px-1.5">
-                  {chip}
-                </span>
-              )}
-              <span className="text-body-14-rg min-w-0 flex-1 truncate text-neutral-700">
-                {issue.title}
-              </span>
-            </li>
-          );
-        })}
+        {briefing.issues.map((issue) => (
+          <li key={issue.order} className="flex items-center gap-1">
+            <BriefingCategoryChip categoryName={issue.categoryName} />
+            <span className="text-body-14-rg min-w-0 flex-1 truncate text-neutral-700">
+              {issue.title}
+            </span>
+          </li>
+        ))}
       </ul>
     </Link>
   );
