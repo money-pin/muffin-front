@@ -1,4 +1,21 @@
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M7 5.32568V12.746M3 12C7.99047 12.999 11.0785 13.2135 14.9638 15.1618C15.6553 15.5085 16.5 15.0245 16.5 14.251V3.62805C16.5 2.88226 15.7126 2.39906 15.0379 2.71696C11.5875 4.34285 8.7103 5.16666 3 6V12Z" stroke="#F46C0E" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M5.01031 17.1755C5.10726 17.9983 5.85281 18.5866 6.67554 18.4897C7.49828 18.3927 8.08664 17.6472 7.98969 16.8245L6.5 17L5.01031 17.1755ZM6 12.7568L4.51031 12.9324L5.01031 17.1755L6.5 17L7.98969 16.8245L7.48969 12.5813L6 12.7568Z" fill="#F46C0E"/>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon">
+<rect id="Rectangle 831174" x="4.02148" y="11.8796" width="4.24403" height="11.2383" rx="2.12202" transform="rotate(-12.9044 4.02148 11.8796)" fill="#F46C0E"/>
+<rect id="Rectangle 831175" x="14.1094" y="6.10876" width="8" height="8" rx="4" fill="#F46C0E"/>
+<path id="Vector 169" d="M19 18V2.00003L2 7V13L19 18Z" fill="url(#paint0_linear_0_183)"/>
+<g id="Mask group">
+<mask id="mask0_0_183" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="2" y="2" width="17" height="16">
+<path id="Vector 171" d="M19 18V1.99995L1.99999 6.99995V13L19 18Z" fill="#FFE32B"/>
+</mask>
+<g mask="url(#mask0_0_183)">
+<path id="Vector 170" d="M6.54921 19.1859V1.99997H1.99999V19.1859H6.54921Z" fill="#FF9102"/>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_183" x1="10.6094" y1="2.1088" x2="10.6094" y2="18.1088" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFD0DA"/>
+<stop offset="1" stop-color="#FFD640"/>
+</linearGradient>
+</defs>
 </svg>
