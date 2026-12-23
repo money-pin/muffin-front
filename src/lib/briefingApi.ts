@@ -17,7 +17,9 @@ export interface BriefingIssue {
   summary: string;
   // "그래서 나한테는?" 문구
   impactLine: string;
-  // NEUTRAL을 제외한 관련 섹터 (최대 2개)
+  // 근거 기사의 뉴스 카테고리. 기사 삭제·카테고리 미확인 시 null
+  categoryName: string | null;
+  // 구 응답 호환용. 칩에는 사용하지 않으며 백엔드에서 제거할 예정이다.
   sectors: BriefingSectorChip[];
   newsId: number | null;
   // 근거 기사를 열 수 있는지 (false면 [뉴스보기] 숨김)
