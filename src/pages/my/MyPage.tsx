@@ -136,7 +136,7 @@ function MyPage() {
 
         <section className="flex flex-col gap-3">
           <div className="flex h-[26px] items-center justify-between">
-            <h2 className="text-body-16-bd-tighter text-neutral-900">
+            <h2 className="font-title text-section-title text-neutral-900">
               최근 읽은 뉴스
             </h2>
             <button
