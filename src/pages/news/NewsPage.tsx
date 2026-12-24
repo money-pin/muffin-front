@@ -87,7 +87,7 @@ export default function NewsPage() {
                   src={megaphoneIcon}
                   alt=""
                   aria-hidden="true"
-                  className="size-5 shrink-0 object-contain"
+                  className="size-6 shrink-0 object-contain"
                   draggable={false}
                 />
               }
@@ -109,7 +109,7 @@ export default function NewsPage() {
                 src={newsIcon}
                 alt=""
                 aria-hidden="true"
-                className="size-5 shrink-0 object-contain"
+                className="size-6 shrink-0 object-contain"
                 draggable={false}
               />
             }

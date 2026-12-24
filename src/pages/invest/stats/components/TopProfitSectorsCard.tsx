@@ -39,10 +39,17 @@ export default function TopProfitSectorsCard({
         src={rankingIcon}
         alt=""
         aria-hidden="true"
-        className="h-5 w-5 shrink-0 object-contain"
+        className={`${isSection ? "h-6 w-6" : "h-5 w-5"} shrink-0 object-contain`}
         draggable={false}
       />
-      <h2 className="text-body-16-bd-tighter leading-[1.6] text-neutral-900">
+      <h2
+        className={
+          // 홈 섹션 제목은 페이퍼로지 (Figma 놀이터, #375). 통계 화면은 기존 유지
+          isSection
+            ? "font-title text-section-title text-neutral-900"
+            : "text-body-16-bd-tighter leading-[1.6] text-neutral-900"
+        }
+      >
         매매수익률 TOP3 섹터
       </h2>
     </div>

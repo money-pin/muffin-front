@@ -1,6 +1,14 @@
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M6.66663 1.66669V5.00002" stroke="#F46C0E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M13.3334 1.66669V5.00002" stroke="#F46C0E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15.8333 3.33331H4.16667C3.24619 3.33331 2.5 4.07951 2.5 4.99998V7.99994H17.5V4.99998C17.5 4.07951 16.7538 3.33331 15.8333 3.33331Z" fill="#F46C0E" stroke="#F46C0E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M17.5 8.5V16.6667C17.5 17.5872 16.7538 18.3334 15.8333 18.3334H4.16667C3.24619 18.3334 2.5 17.5872 2.5 16.6667V8.5" stroke="#F46C0E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Calendar Icon">
+<rect id="Rectangle 831170" x="2" y="11" width="20" height="11" fill="url(#paint0_linear_0_178)"/>
+<path id="Rectangle 831171" d="M2 2.99999H22V11H2V2.99999Z" fill="#FF9102"/>
+<rect id="Rectangle 831172" x="5" y="1" width="3" height="7" rx="1.5" fill="#F46C0E"/>
+<rect id="Rectangle 831173" x="16" y="1" width="3" height="7" rx="1.5" fill="#F46C0E"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_178" x1="12" y1="11" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFD640"/>
+<stop offset="1" stop-color="#FFD0DA"/>
+</linearGradient>
+</defs>
 </svg>
