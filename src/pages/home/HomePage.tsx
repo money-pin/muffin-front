@@ -288,7 +288,7 @@ function AccountHomePage({ accountId }: { accountId: string | null }) {
                   src={megaphoneIcon}
                   alt=""
                   aria-hidden="true"
-                  className="h-5 w-5"
+                  className="h-6 w-6"
                   draggable={false}
                 />
               }

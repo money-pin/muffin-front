@@ -62,10 +62,10 @@ export default function NewsPageSkeleton() {
             src={megaphoneIcon}
             alt=""
             aria-hidden="true"
-            className="h-[20px] w-[20px] shrink-0 object-contain"
+            className="h-6 w-6 shrink-0 object-contain"
             draggable={false}
           />
-          <h2 className="text-[16px] leading-[160%] font-bold text-[#1B1B1B]">
+          <h2 className="font-title text-section-title text-neutral-900">
             오늘의 브리핑
           </h2>
         </div>
@@ -79,10 +79,10 @@ export default function NewsPageSkeleton() {
             src={newsIcon}
             alt=""
             aria-hidden="true"
-            className="h-[20px] w-[20px] shrink-0 object-contain"
+            className="h-6 w-6 shrink-0 object-contain"
             draggable={false}
           />
-          <h2 className="text-[16px] leading-[160%] font-bold text-[#1B1B1B]">
+          <h2 className="font-title text-section-title text-neutral-900">
             머핀 뉴스
           </h2>
         </div>

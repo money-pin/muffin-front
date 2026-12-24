@@ -1,8 +1,41 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32.2006" height="32.2" viewBox="0 0 32.2006 32.2" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group">
-<path id="Vector" d="M11.1004 19.4335C11.1004 22.1952 15.5771 24.4335 21.1005 24.4335C26.6239 24.4335 31.1006 22.1952 31.1006 19.4335C31.1006 16.6719 26.6239 14.4335 21.1005 14.4335C15.5771 14.4335 11.1004 16.6719 11.1004 19.4335Z" stroke="#F46C0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="Vector_2" d="M11.1002 19.4333V26.1C11.1002 28.86 15.5769 31.1 21.1003 31.1C26.6237 31.1 31.1004 28.86 31.1004 26.1V19.4333M1.10012 6.1C1.10012 7.88667 3.0068 9.53667 6.10017 10.43C9.19353 11.3233 13.0069 11.3233 16.1003 10.43C19.1936 9.53667 21.1003 7.88667 21.1003 6.1C21.1003 4.31333 19.1936 2.66333 16.1003 1.77C13.0069 0.876667 9.19353 0.876667 6.10017 1.77C3.0068 2.66333 1.10012 4.31333 1.10012 6.1Z" stroke="#F46C0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="Vector_3" d="M1.10012 6.10029V21.0022C1.10012 22.2765 3.7472 24.0412 5.95311 24.9235" stroke="#F46C0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="Vector_4" d="M1.10012 14.3353C1.98248 15.6588 3.7472 16.5412 5.95311 17.4235" stroke="#F46C0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="fmicon:coin-2-bulk">
+<g id="Vector">
+<path d="M5.87793 34.705V25H33.8779V34.705C33.8779 38.7318 27.6106 42 19.8779 42C12.1453 42 5.87793 38.7318 5.87793 34.705Z" fill="#F46C0E"/>
+<mask id="stroke0_0_42" maskUnits="userSpaceOnUse" x="2.87793" y="22" width="34" height="23" fill="black">
+<rect fill="white" x="2.87793" y="22" width="34" height="23"/>
+<path d="M5.87793 34.705V25H33.8779V34.705C33.8779 38.7318 27.6106 42 19.8779 42C12.1453 42 5.87793 38.7318 5.87793 34.705Z"/>
+</mask>
+<path d="M5.87793 25V34.705C5.87793 38.7318 12.1453 42 19.8779 42C27.6106 42 33.8779 38.7318 33.8779 34.705V25H5.87793Z" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" stroke="white" mask="url(#stroke0_0_42)"/>
 </g>
+<path id="Vector_2" d="M5.87793 25V17H33.8779V25C33.8779 29.2735 27.6106 32.1768 19.8779 32.1768C12.1453 32.1768 5.87793 29.2735 5.87793 25Z" fill="#FF9102"/>
+<g id="Group 32870">
+<mask id="stroke1_0_42" maskUnits="userSpaceOnUse" x="19" y="26.1768" width="33" height="28" fill="black">
+<rect fill="white" x="19" y="26.1768" width="33" height="28"/>
+<path d="M35.5947 29.1768C42.952 29.1768 48.9426 32.2104 49.1816 36.0001H49.1904V44.1143C49.1899 47.9735 43.1034 51.1055 35.5947 51.1055C28.0862 51.1055 22.0005 47.9735 22 44.1143V36.0001H22.0088C22.2478 32.2104 28.2376 29.1769 35.5947 29.1768Z"/>
+</mask>
+<path id="Union" d="M35.5947 29.1768C42.952 29.1768 48.9426 32.2104 49.1816 36.0001H49.1904V44.1143C49.1899 47.9735 43.1034 51.1055 35.5947 51.1055C28.0862 51.1055 22.0005 47.9735 22 44.1143V36.0001H22.0088C22.2478 32.2104 28.2376 29.1769 35.5947 29.1768Z" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" stroke="white" mask="url(#stroke1_0_42)"/>
+<path id="Vector_3" d="M22 45.8606V36.2354H49.1898V45.8606C49.1898 49.9593 43.1038 53.2858 35.5949 53.2858C28.086 53.2858 22 49.9593 22 45.8606Z" fill="#F46C0E"/>
+<g id="Vector_4">
+<use xlink:href="#stroke2_0_42" fill="#D9D9D9"/>
+<use xlink:href="#stroke2_0_42" fill="url(#paint0_linear_0_42)"/>
+</g>
+</g>
+<g id="Vector_5">
+<use xlink:href="#stroke3_0_42" fill="#D9D9D9"/>
+<use xlink:href="#stroke3_0_42" fill="url(#paint1_linear_0_42)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_42" x1="35.5949" y1="29.1768" x2="35.5949" y2="43.2938" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFD640"/>
+<stop offset="1" stop-color="#FFD0DA"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_42" x1="19.8779" y1="10" x2="19.8779" y2="23" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFD640"/>
+<stop offset="1" stop-color="#FFD0DA"/>
+</linearGradient>
+<path id="stroke2_0_42" d="M22 36.2353C22 40.134 28.086 43.2938 35.5949 43.2938C43.1038 43.2938 49.1898 40.134 49.1898 36.2353C49.1898 32.3367 43.1038 29.1768 35.5949 29.1768C28.086 29.1768 22 32.3367 22 36.2353Z"/>
+<path id="stroke3_0_42" d="M5.87793 17C5.87793 20.5902 12.1453 23.5 19.8779 23.5C27.6106 23.5 33.8779 20.5902 33.8779 17C33.8779 13.4098 27.6106 10.5 19.8779 10.5C12.1453 10.5 5.87793 13.4098 5.87793 17Z"/>
+</defs>
 </svg>
