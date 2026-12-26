@@ -1,21 +1,24 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Icon">
-<rect id="Rectangle 831174" x="4.02148" y="11.8796" width="4.24403" height="11.2383" rx="2.12202" transform="rotate(-12.9044 4.02148 11.8796)" fill="#F46C0E"/>
-<rect id="Rectangle 831175" x="14.1094" y="6.10876" width="8" height="8" rx="4" fill="#F46C0E"/>
-<path id="Vector 169" d="M19 18V2.00003L2 7V13L19 18Z" fill="url(#paint0_linear_0_183)"/>
-<g id="Mask group">
-<mask id="mask0_0_183" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="2" y="2" width="17" height="16">
-<path id="Vector 171" d="M19 18V1.99995L1.99999 6.99995V13L19 18Z" fill="#FFE32B"/>
+<svg width="24" height="24" viewBox="24 619.6 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g>
+<rect x="28.0215" y="631.48" width="4.24403" height="11.2383" rx="2.12202" transform="rotate(-12.9044 28.0215 631.48)" fill="#F46C0E"/>
+<rect x="38.1094" y="625.709" width="8" height="8" rx="4" fill="#F46C0E"/>
+<path d="M43 637.6V621.6L26 626.6V632.6L43 637.6Z" fill="url(#paint3_linear_1774_17025)"/>
+<g>
+<mask id="mask0_1774_17025" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="26" y="621" width="17" height="17">
+<path d="M43 637.6V621.6L26 626.6V632.6L43 637.6Z" fill="#FFE32B"/>
 </mask>
-<g mask="url(#mask0_0_183)">
-<path id="Vector 170" d="M6.54921 19.1859V1.99997H1.99999V19.1859H6.54921Z" fill="#FF9102"/>
+<g mask="url(#mask0_1774_17025)">
+<path d="M30.5492 638.786V621.6H26V638.786H30.5492Z" fill="#FF9102"/>
 </g>
 </g>
 </g>
 <defs>
-<linearGradient id="paint0_linear_0_183" x1="10.6094" y1="2.1088" x2="10.6094" y2="18.1088" gradientUnits="userSpaceOnUse">
+<linearGradient id="paint3_linear_1774_17025" x1="34.6094" y1="621.709" x2="34.6094" y2="637.709" gradientUnits="userSpaceOnUse">
 <stop stop-color="#FFD0DA"/>
 <stop offset="1" stop-color="#FFD640"/>
 </linearGradient>
+<mask id="mask0_1774_17025" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="26" y="621" width="17" height="17">
+<path d="M43 637.6V621.6L26 626.6V632.6L43 637.6Z" fill="#FFE32B"/>
+</mask>
 </defs>
 </svg>
