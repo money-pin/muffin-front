@@ -1,5 +1,5 @@
 import megaphoneIcon from "@/assets/icon-20px/megaphone.svg";
-import newsIcon from "@/assets/icon-24px/news-active.svg";
+import newsIcon from "@/assets/icon-24px/news-3d.svg";
 
 function SkeletonBlock({ className = "" }: { className?: string }) {
   return <div aria-hidden="true" className={`bg-neutral-100 ${className}`} />;
