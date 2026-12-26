@@ -1,22 +1,26 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<svg x="4.4" y="0.4" width="15.2" height="22.4329" viewBox="0 0 15.2 22.4329" overflow="visible">
-<g id="Group 32868">
-<path id="Vector" d="M11.0775 9.6L12.593 20.8316C12.61 20.9638 12.5959 21.0997 12.5526 21.2212C12.5093 21.3426 12.439 21.4437 12.3509 21.511C12.2628 21.5784 12.1612 21.6086 12.0596 21.5979C11.9581 21.5871 11.8615 21.5357 11.7827 21.4507L8.2016 17.911C8.02872 17.741 7.8187 17.6491 7.6029 17.6491C7.38711 17.6491 7.17709 17.741 7.00421 17.911L3.41706 21.4494C3.33836 21.5343 3.24187 21.5855 3.14047 21.5963C3.03907 21.6071 2.93758 21.5769 2.84954 21.5098C2.7615 21.4427 2.6911 21.3418 2.64773 21.2206C2.60436 21.0994 2.59008 20.9637 2.6068 20.8316L4.12129 9.6" fill="#F46C0E" stroke-width="1.6658" stroke-linecap="round" stroke-linejoin="round" stroke="#F46C0E"/>
-<g id="Vector_2">
-<use xlink:href="#stroke0_0_161" fill="url(#paint0_linear_0_161)"/>
-<mask id="stroke1_0_161" maskUnits="userSpaceOnUse" x="-0.4" y="-0.4" width="16" height="16" fill="black">
-<rect fill="white" x="-0.4" y="-0.4" width="16" height="16"/>
-<use xlink:href="#stroke0_0_161"/>
+<svg width="24" height="24" viewBox="24 1052.6 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g>
+<g>
+<path d="M39.4775 1062.6L40.993 1073.83C41.01 1073.96 40.9959 1074.1 40.9526 1074.22C40.9093 1074.34 40.839 1074.44 40.7509 1074.51C40.6628 1074.58 40.5612 1074.61 40.4596 1074.6C40.3581 1074.59 40.2615 1074.54 40.1827 1074.45L36.6016 1070.91C36.4287 1070.74 36.2187 1070.65 36.0029 1070.65C35.7871 1070.65 35.5771 1070.74 35.4042 1070.91L31.8171 1074.45C31.7384 1074.53 31.6419 1074.59 31.5405 1074.6C31.4391 1074.61 31.3376 1074.58 31.2495 1074.51C31.1615 1074.44 31.0911 1074.34 31.0477 1074.22C31.0044 1074.1 30.9901 1073.96 31.0068 1073.83L32.5213 1062.6" fill="#F46C0E" stroke-width="1.6658" stroke-linecap="round" stroke-linejoin="round" stroke="#F46C0E"/>
+<g>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#stroke2_1774_17025" fill="url(#paint4_linear_1774_17025)"/>
+<mask id="stroke3_1774_17025" maskUnits="userSpaceOnUse" x="28" y="1052.6" width="16" height="16" fill="black">
+<rect fill="white" x="28" y="1052.6" width="16" height="16"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#stroke2_1774_17025"/>
 </mask>
-<path d="M13.6 7.6C13.6 10.9137 10.9137 13.6 7.6 13.6C4.28629 13.6 1.6 10.9137 1.6 7.6C1.6 4.28629 4.28629 1.6 7.6 1.6C10.9137 1.6 13.6 4.28629 13.6 7.6Z" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke="#F46C0E" mask="url(#stroke1_0_161)"/>
+<path d="M42 1060.6C42 1063.91 39.3137 1066.6 36 1066.6C32.6863 1066.6 30 1063.91 30 1060.6C30 1057.29 32.6863 1054.6 36 1054.6C39.3137 1054.6 42 1057.29 42 1060.6Z" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke="#F46C0E" mask="url(#stroke3_1774_17025)"/>
+</g>
 </g>
 </g>
 <defs>
-<linearGradient id="paint0_linear_0_161" x1="7.6" y1="2.6" x2="7.6" y2="12.6" gradientUnits="userSpaceOnUse">
+<path id="stroke2_1774_17025" d="M36 1066.6C39.3137 1066.6 42 1063.91 42 1060.6C42 1057.29 39.3137 1054.6 36 1054.6C32.6863 1054.6 30 1057.29 30 1060.6C30 1063.91 32.6863 1066.6 36 1066.6Z"/>
+<linearGradient id="paint4_linear_1774_17025" x1="36" y1="1055.6" x2="36" y2="1065.6" gradientUnits="userSpaceOnUse">
 <stop stop-color="#FFD0DA"/>
 <stop offset="1" stop-color="#FFD640"/>
 </linearGradient>
-<path id="stroke0_0_161" d="M7.6 13.6C10.9137 13.6 13.6 10.9137 13.6 7.6C13.6 4.28629 10.9137 1.6 7.6 1.6C4.28629 1.6 1.6 4.28629 1.6 7.6C1.6 10.9137 4.28629 13.6 7.6 13.6Z"/>
+<mask id="stroke3_1774_17025" maskUnits="userSpaceOnUse" x="28" y="1052.6" width="16" height="16" fill="black">
+<rect fill="white" x="28" y="1052.6" width="16" height="16"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#stroke2_1774_17025"/>
+</mask>
 </defs>
-</svg>
 </svg>
