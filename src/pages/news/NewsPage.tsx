@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useInView } from "react-intersection-observer";
 import SectionHeader from "@/components/common/SectionHeader";
 import megaphoneIcon from "@/assets/icon-20px/megaphone.svg";
-import newsIcon from "@/assets/icon-24px/news-active.svg";
+import newsIcon from "@/assets/icon-24px/news-3d.svg";
 import NewsCard from "./components/NewsCard";
 import ScrollToTopButton from "./components/ScrollToTopButton";
 import TodayBriefingCard from "./components/TodayBriefingCard";
