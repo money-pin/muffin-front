@@ -144,12 +144,21 @@ test("deleted article has no detail chip or news link", () => {
   assert.ok(!nodes(detail).some((node) => node.type === "Link"));
 });
 
-test("existing chip appearance is preserved", () => {
+test("both briefing chips use orange while preserving existing dimensions", () => {
   const item = issue();
   assert.match(chips(card(item))[0].props.className, /bg-secondary-100/);
   assert.match(chips(card(item))[0].props.className, /min-w-\[45px\]/);
   assert.match(
     chips(BriefingIssueCard({ issue: item }))[0].props.className,
-    /bg-neutral-50/,
+    /bg-secondary-100/,
   );
+  assert.match(
+    chips(BriefingIssueCard({ issue: item }))[0].props.className,
+    /min-w-\[26px\]/,
+  );
+  for (const tree of [card(item), BriefingIssueCard({ issue: item })]) {
+    const className = chips(tree)[0].props.className;
+    assert.match(className, /text-primary/);
+    assert.doesNotMatch(className, /bg-neutral-50|text-neutral-700/);
+  }
 });
