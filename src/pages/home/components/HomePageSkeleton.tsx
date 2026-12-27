@@ -32,13 +32,10 @@ export default function HomePageSkeleton() {
         </div>
       </div>
 
-      {/* 총자산 카드 (실제와 동일하게 mt-1) */}
-      <div className="mt-1 px-5">
+      {/* 총자산 카드 (실제와 동일하게 mt-5) */}
+      <div className="mt-5 px-5">
         <div className="flex w-full flex-col">
-          <div className="px-4">
-            <SkeletonBlock className="h-7 w-28 rounded-t-[8px]" />
-          </div>
-          <div className="flex w-full flex-col gap-3 rounded-[16px] bg-white px-4 pt-5 pb-4 shadow-[0_0_5px_rgba(0,0,0,0.05)]">
+          <div className="flex w-full flex-col gap-4 rounded-[16px] bg-white px-3 pt-[18px] pb-3 shadow-[0_0_5px_rgba(0,0,0,0.05)]">
             <div className="flex flex-col gap-1 px-1">
               <SkeletonBlock className="h-4 w-24" />
               <div className="flex w-full items-center justify-between">
@@ -47,13 +44,13 @@ export default function HomePageSkeleton() {
               </div>
             </div>
 
-            <div className="flex w-full items-center justify-between rounded-[8px] border border-neutral-100 py-[13px] pr-[17px] pl-[13px]">
+            <div className="flex w-full items-center justify-between rounded-[8px] border border-neutral-100 p-[12.8px] pr-[17px]">
               <span className="flex items-center gap-2">
                 <img
                   src={calendarIcon}
                   alt=""
                   aria-hidden="true"
-                  className="h-5 w-5"
+                  className="h-6 w-6"
                   draggable={false}
                 />
                 <span className="text-body-14-bd text-neutral-900">

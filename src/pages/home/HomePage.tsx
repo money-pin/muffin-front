@@ -129,10 +129,10 @@ function HomePage() {
         />
       </div>
 
-      <div className="mt-1 px-5">
+      {/* 새 홈 시안: 연속 학습 배지 없이 캐릭터와 20px 간격 (#384) */}
+      <div className="mt-5 px-5">
         <AssetCard
           nickname={nickname}
-          streakDays={myHomeQuery.data?.streak?.currentStreak ?? 0}
           asset={investmentAssetQuery.data}
           recentInvestedAt={statsSummaryQuery.data?.investDate}
           isLoading={
