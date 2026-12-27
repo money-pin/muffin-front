@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import BottomSheet from "@/components/common/BottomSheet";
 import GoogleLoginButton from "@/components/common/GoogleLoginButton";
@@ -120,7 +120,7 @@ export default function SocialAuthSheet({
       ariaLabel={copy.ariaLabel}
       showHandle={false}
     >
-      <div className="flex flex-col items-center gap-4 px-[21px] pb-[60px]">
+      <div className="mx-auto flex w-full max-w-[390px] flex-col items-center gap-4 overflow-y-auto px-[21px] pb-[max(60px,env(safe-area-inset-bottom))]">
         <h2 className="text-heading-20-bd text-center text-neutral-900">
           {copy.title[0]}
           <br />
@@ -168,7 +168,23 @@ export default function SocialAuthSheet({
         </div>
 
         <p className="text-caption-12-md-tighter text-center text-neutral-400">
-          회원가입 시 이용약관 및 개인정보 처리방침에 동의합니다.
+          {mode === "signup" ? "회원가입" : "로그인"} 시{" "}
+          <Link
+            to="/terms"
+            onClick={handleClose}
+            className="text-primary underline underline-offset-2"
+          >
+            이용약관
+          </Link>{" "}
+          및{" "}
+          <Link
+            to="/privacy"
+            onClick={handleClose}
+            className="text-primary underline underline-offset-2"
+          >
+            개인정보처리방침
+          </Link>
+          에 동의합니다.
         </p>
 
         {notice && (
