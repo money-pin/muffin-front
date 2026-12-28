@@ -175,3 +175,53 @@ test("unavailable session storage never blocks login", () => {
   assert.doesNotThrow(() => s.rememberNotificationDestination("/quiz"));
   assert.equal(s.resolvePostLoginDestination("/home"), "/home");
 });
+
+test("news and briefing notification destinations retain news-tab back navigation after login", async () => {
+  const backSource = await readFile(
+    new URL("../src/lib/useContentBackNavigation.ts", import.meta.url),
+    "utf8",
+  );
+  const backCode = ts.transpileModule(backSource, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText;
+  for (const link of ["muffin://news/123", "muffin://briefing/2026-12-28"]) {
+    for (const loginRequired of [false, true]) {
+      const s = setup();
+      let destination;
+      if (loginRequired) {
+        s.rememberNotificationDestination(link);
+        assert.equal(
+          s.resolvePostLoginDestination("/onboarding"),
+          "/onboarding",
+        );
+        destination = s.resolvePostLoginDestination("/home");
+      } else {
+        destination = s.resolveNotificationDestination(
+          link,
+          "http://localhost:5173",
+        );
+      }
+      const query = new URL(destination, "http://localhost:5173").searchParams;
+      const calls = [];
+      const sandbox = {
+        exports: {},
+        require(id) {
+          if (id === "react") return { useCallback: (callback) => callback };
+          if (id === "react-router-dom")
+            return {
+              useNavigate:
+                () =>
+                (...args) =>
+                  calls.push(args),
+              useSearchParams: () => [query],
+            };
+          throw Error(id);
+        },
+      };
+      vm.runInNewContext(backCode, sandbox);
+      sandbox.exports.useContentBackNavigation()();
+      assert.equal(calls[0][0], "/news");
+      assert.equal(calls[0][1].replace, true);
+    }
+  }
+});

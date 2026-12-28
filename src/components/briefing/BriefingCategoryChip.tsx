@@ -15,7 +15,7 @@ export default function BriefingCategoryChip({
   return (
     <Badge
       size="label"
-      variant={appearance === "summary" ? "orange" : "gray"}
+      variant="orange"
       className={
         appearance === "summary" ? "min-w-[45px] px-1.5" : "min-w-[26px] px-2"
       }

@@ -18,8 +18,6 @@ import ErrorModal from "@/components/common/ErrorModal";
 import { getErrorMessage, type ErrorMessageInfo } from "@/lib/errorMessages";
 import chevronRightIcon from "@/assets/icon-24px/chevron-right-thin.svg";
 
-import PrivacyPolicyModal from "@/pages/legal/PrivacyPolicyModal";
-
 import NotificationPreferences from "./components/NotificationPreferences";
 import ConfirmModal from "./components/ConfirmModal";
 import { APP_VERSION, CUSTOMER_INQUIRY_URL } from "./myData";
@@ -83,7 +81,6 @@ function MySettingsPage() {
     null,
   );
   const closeWithdrawModal = () => setWithdrawStep(null);
-  const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const [withdrawError, setWithdrawError] = useState<ErrorMessageInfo | null>(
     null,
   );
@@ -177,10 +174,10 @@ function MySettingsPage() {
       </Section>
 
       <Section title="약관 및 정책">
-        <LinkRow label="이용약관" />
+        <LinkRow label="이용약관" onClick={() => navigate("/terms")} />
         <LinkRow
           label="개인 정보 처리 방침"
-          onClick={() => setPrivacyModalOpen(true)}
+          onClick={() => navigate("/privacy")}
         />
       </Section>
 
@@ -222,10 +219,6 @@ function MySettingsPage() {
         danger
         onCancel={closeWithdrawModal}
         onConfirm={handleWithdraw}
-      />
-      <PrivacyPolicyModal
-        isOpen={privacyModalOpen}
-        onClose={() => setPrivacyModalOpen(false)}
       />
       {withdrawError && (
         <ErrorModal

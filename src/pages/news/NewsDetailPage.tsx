@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useContentBackNavigation } from "@/lib/useContentBackNavigation";
 import BottomSheet from "@/components/common/BottomSheet";
 import Badge from "@/components/common/Badge";
 import ErrorModal from "@/components/common/ErrorModal";
@@ -100,6 +101,7 @@ export default function NewsDetailPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromNotification = searchParams.get("from") === "notification";
+  const goBack = useContentBackNavigation();
   const { newsId } = useParams<{ newsId: string }>();
   const idNum = newsId ? Number(newsId) : NaN;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -297,11 +299,7 @@ export default function NewsDetailPage() {
         <article className="bg-neutral-0 flex w-full flex-col">
           <div className="relative h-[225px] w-full shrink-0 overflow-hidden bg-neutral-900">
             <header className="absolute top-3 left-0 z-10 flex w-full items-center justify-between px-5">
-              <button
-                type="button"
-                onClick={() => navigate(-1)}
-                aria-label="뒤로가기"
-              >
+              <button type="button" onClick={goBack} aria-label="뒤로가기">
                 <img
                   src={chevronLeftIcon}
                   alt=""
