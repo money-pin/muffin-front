@@ -1,0 +1,14 @@
+.screen {
+  --start-top-space: 17dvh;
+  --start-character-size: 200px;
+  --start-brand-space: 85px;
+}
+
+/* 짧은 화면에서만 장식 영역을 줄인다. 글자·버튼·터치 영역은 유지한다. */
+@media (max-height: 740px) {
+  .screen {
+    --start-top-space: max(16px, var(--safe-top));
+    --start-character-size: clamp(160px, 28dvh, 200px);
+    --start-brand-space: clamp(24px, calc(100dvh - 620px), 85px);
+  }
+}
