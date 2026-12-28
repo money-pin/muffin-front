@@ -9,6 +9,7 @@ import { track } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { AuthErrorState } from "./GoogleCallbackPage";
 import SocialAuthSheet from "./components/SocialAuthSheet";
+import styles from "./StartPage.module.css";
 
 const BUBBLE_TEXT = "오늘 코스피는 왜 내렸을까?";
 const TYPING_START_DELAY_MS = 600;
@@ -79,16 +80,18 @@ function StartPage() {
   return (
     // 배경: Figma 온보딩0의 원형 그라데이션(390×844 기준 중심 195,505 · 반지름 540)을
     // 화면 크기에 맞춰 늘린다. px 원으로 두면 긴 화면에서 하단이 진해진다 (#335)
-    <main className="flex min-h-[100dvh] flex-col bg-[radial-gradient(ellipse_138.46%_63.98%_at_50%_59.83%,#ffffff_51.6%,#ffffff_60.2%,#f8d4bc_100%)]">
+    <main
+      className={`${styles.screen} flex min-h-[100dvh] flex-col bg-[radial-gradient(ellipse_138.46%_63.98%_at_50%_59.83%,#ffffff_51.6%,#ffffff_60.2%,#f8d4bc_100%)]`}
+    >
       {/* Figma 844px 기준 캐릭터 그룹 상단이 205px에 오도록 위쪽 여백을 둔다 */}
-      <div className="flex flex-1 flex-col items-center justify-center pt-[17dvh] pb-6">
+      <div className="flex flex-1 flex-col items-center justify-center pt-[var(--start-top-space)] pb-6">
         <SpeechBubble />
         <MuffinVideo
           src={ONBOARDING_START_VIDEO}
-          className="mt-[15px] size-[200px]"
+          className="mt-[15px] size-[var(--start-character-size)] shrink-0"
         />
 
-        <div className="mt-[85px] flex flex-col items-center gap-4">
+        <div className="mt-[var(--start-brand-space)] flex shrink-0 flex-col items-center gap-4">
           <Logo size="md" />
           <p className="text-body-16-md-tighter text-neutral-600">
             매일 가볍게 즐기는 금융 핀셋 가이드
@@ -96,11 +99,11 @@ function StartPage() {
         </div>
       </div>
 
-      <div className="px-5 py-2">
+      <div className="shrink-0 px-5 py-2">
         <Button onClick={() => navigate("/intro")}>시작하기</Button>
       </div>
 
-      <div className="mb-[34px] flex h-[46px] items-center justify-center gap-2 px-5">
+      <div className="mb-[max(34px,var(--safe-bottom))] flex min-h-[46px] shrink-0 items-center justify-center gap-2 px-5">
         <span className="text-body-14-md-tighter text-neutral-400">
           이미 계정이 있나요?
         </span>

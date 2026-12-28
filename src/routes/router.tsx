@@ -37,6 +37,14 @@ export const router = createBrowserRouter([
       },
       // 공개 라우트 (로그인 불필요)
       {
+        path: "terms",
+        lazy: lazyPage(() => import("@/pages/legal/TermsPage")),
+      },
+      {
+        path: "privacy",
+        lazy: lazyPage(() => import("@/pages/legal/PrivacyPage")),
+      },
+      {
         path: "splash",
         handle: { fullBleed: true },
         element: <SplashPage />,

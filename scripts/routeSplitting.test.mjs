@@ -101,9 +101,11 @@ test("all existing route paths and static safe-area handles are retained", () =>
       "/news/:newsId",
       "/notifications/open",
       "/onboarding",
+      "/privacy",
       "/quiz",
       "/showcase",
       "/splash",
+      "/terms",
     ].sort(),
   );
   const flatten = (routes) =>
@@ -163,6 +165,8 @@ test("private pages remain below RequireAuth and login pages below RedirectIfAut
 for (const [path, module] of [
   ["/login", "@/pages/auth/StartPage"],
   ["/auth/google/callback", "@/pages/auth/GoogleCallbackPage"],
+  ["/terms", "@/pages/legal/TermsPage"],
+  ["/privacy", "@/pages/legal/PrivacyPage"],
   ["/onboarding", "@/pages/onboarding/OnboardingPage"],
   ["/home", "@/pages/home/HomePage"],
   ["/news/42", "@/pages/news/NewsDetailPage"],

@@ -5,6 +5,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { ApiError } from "@/lib/api";
+import { useContentBackNavigation } from "@/lib/useContentBackNavigation";
 
 import ErrorModal from "@/components/common/ErrorModal";
 import type { TopBarOutletContext } from "@/layouts/TopBarLayout";
@@ -28,6 +29,7 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
 // /briefing → 오늘의 브리핑, /briefing?date=YYYY-MM-DD → 해당 날짜 브리핑 (알림 딥링크)
 export default function BriefingPage() {
   const { setTopBar, resetTopBar } = useOutletContext<TopBarOutletContext>();
+  const goBack = useContentBackNavigation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const fromNotification = searchParams.get("from") === "notification";
@@ -53,9 +55,9 @@ export default function BriefingPage() {
   } = useApiErrorModal({ onRetry: () => void refetch() });
 
   useEffect(() => {
-    setTopBar({ title: "오늘의 브리핑", showBack: true });
+    setTopBar({ title: "오늘의 브리핑", showBack: true, onBack: goBack });
     return resetTopBar;
-  }, [setTopBar, resetTopBar]);
+  }, [setTopBar, resetTopBar, goBack]);
 
   useEffect(() => {
     if (!isError) return;
