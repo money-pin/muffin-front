@@ -5,44 +5,92 @@ import vm from "node:vm";
 import ts from "typescript";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
-const exports = {};
-vm.runInNewContext(
-  ts.transpileModule(await read("src/lib/swipeBack.ts"), {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2023,
+
+function load({ native = true, available = true } = {}) {
+  const calls = [];
+  const effects = [];
+  const exports = {};
+  vm.runInNewContext(
+    ts.transpileModule(await_source, {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2023,
+      },
+    }).outputText,
+    {
+      exports,
+      require(id) {
+        if (id === "react") return { useEffect: (fn) => effects.push(fn) };
+        if (id === "@capacitor/core")
+          return {
+            Capacitor: {
+              isNativePlatform: () => native,
+              isPluginAvailable: () => available,
+            },
+            registerPlugin: () => ({
+              setEnabled: (options) => {
+                calls.push(options.enabled);
+                return Promise.resolve();
+              },
+            }),
+          };
+        throw new Error(id);
+      },
     },
-  }).outputText,
-  { exports },
-);
-const { getSwipeAxis, shouldCompleteSwipe } = exports;
-
-test("조금 움직이면 방향을 아직 정하지 않는다", () => {
-  assert.equal(getSwipeAxis(5, 3), "pending");
-});
-
-test("오른쪽 가로 이동만 뒤로 가기로 본다", () => {
-  assert.equal(getSwipeAxis(30, 5), "back");
-  assert.equal(getSwipeAxis(-30, 5), "none");
-  assert.equal(getSwipeAxis(10, 40), "none");
-});
-
-test("화면의 30% 이상 밀거나 빠르게 튕기면 뒤로 간다", () => {
-  assert.equal(shouldCompleteSwipe(120, 390, 0), true);
-  assert.equal(shouldCompleteSwipe(60, 390, 0.1), false);
-  assert.equal(shouldCompleteSwipe(60, 390, 0.8), true);
-  assert.equal(shouldCompleteSwipe(20, 390, 2), false);
-});
-
-test("뉴스 상세는 밀어서 나가기와 검은 상태바를 쓴다", async () => {
-  const page = await read("src/pages/news/NewsDetailPage.tsx");
-  assert.match(
-    page,
-    /useSwipeBack\(pageRef, goBack, Boolean\(detail\) && !isTermSheetOpen\)/,
   );
+  return { ...exports, calls, effects };
+}
+const await_source = await read("src/lib/nativeSwipeBack.ts");
+
+test("라우트에서 켜고 끄면 네이티브에 한 번씩만 알린다", () => {
+  const m = load();
+  m.setRouteSwipeBack(true);
+  m.setRouteSwipeBack(true);
+  m.setRouteSwipeBack(false);
+  assert.deepEqual(m.calls, [true, false]);
+});
+
+test("막는 동안에는 꺼지고, 풀리면 다시 켜진다", () => {
+  const m = load();
+  m.setRouteSwipeBack(true);
+  m.useBlockSwipeBack(true);
+  const cleanup = m.effects.at(-1)();
+  assert.deepEqual(m.calls, [true, false]);
+  cleanup();
+  assert.deepEqual(m.calls, [true, false, true]);
+});
+
+test("웹이나 플러그인이 없는 빌드에서는 부르지 않는다", () => {
+  const web = load({ native: false });
+  web.setRouteSwipeBack(true);
+  assert.deepEqual(web.calls, []);
+  const old = load({ available: false });
+  old.setRouteSwipeBack(true);
+  assert.deepEqual(old.calls, []);
+});
+
+test("뒤로 가기 버튼이 이전 화면으로 가는 화면만 켠다", async () => {
   const router = await read("src/routes/router.tsx");
+  for (const path of [
+    "terms",
+    "privacy",
+    "news/:newsId",
+    "briefing",
+    "invest/profit-history",
+    "my/settings",
+    "my/storage",
+  ]) {
+    const block = router.split(`path: "${path}",`)[1].split("lazy:")[0];
+    assert.match(block, /swipeBack: true/, path);
+  }
+  for (const path of ["quiz", "onboarding", "home", "invest", "my"]) {
+    const block = router.split(`path: "${path}",`)[1].split("lazy:")[0];
+    assert.doesNotMatch(block, /swipeBack/, path);
+  }
+  const layout = await read("src/layouts/MobileLayout.tsx");
+  assert.match(layout, /routeSwipeBack && !fromNotification/);
   assert.match(
-    router,
-    /path: "news\/:newsId",[\s\S]*?statusBarBg: "var\(--color-neutral-900\)",\s*statusBarText: "light"/,
+    await read("src/components/common/BottomSheet.tsx"),
+    /useBlockSwipeBack\(isOpen\)/,
   );
 });

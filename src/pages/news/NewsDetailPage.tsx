@@ -1,7 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useContentBackNavigation } from "@/lib/useContentBackNavigation";
-import { useSwipeBack } from "@/lib/useSwipeBack";
 import BottomSheet from "@/components/common/BottomSheet";
 import Badge from "@/components/common/Badge";
 import ErrorModal from "@/components/common/ErrorModal";
@@ -104,7 +103,6 @@ export default function NewsDetailPage() {
   const { newsId } = useParams<{ newsId: string }>();
   const idNum = newsId ? Number(newsId) : NaN;
   const containerRef = useRef<HTMLDivElement>(null);
-  const pageRef = useRef<HTMLDivElement>(null);
   const hasReadRef = useRef(false);
 
   const [selectedTermId, setSelectedTermId] = useState<number | null>(null);
@@ -152,10 +150,6 @@ export default function NewsDetailPage() {
     useToggleTermSave(selectedTermId ?? -1);
   const { mutate: undoTermSave } = useUnsaveTermById();
   const { mutate: readNews } = useReadNews(idNum);
-
-  // 화면을 오른쪽으로 밀어서 뒤로 가기 (#402). 본문이 그려진 뒤에 켜고,
-  // 용어 바텀시트가 열려 있으면 끈다
-  useSwipeBack(pageRef, goBack, Boolean(detail) && !isTermSheetOpen);
 
   // 뉴스 상세 전체 로드 실패 시 에러 모달. 코드별 문구/액션은 공용 레이어가
   // 결정(404·403은 돌아가기/닫기, 그 외는 다시 시도). 다시 시도는 refetch 연결.
@@ -287,10 +281,7 @@ export default function NewsDetailPage() {
     cardError instanceof ApiError && cardError.code === "CONTENT_409_001";
 
   return (
-    <div
-      ref={pageRef}
-      className="relative mx-auto flex min-h-dvh w-full max-w-[var(--max-width-app)] flex-col bg-neutral-50 text-neutral-900"
-    >
+    <div className="relative mx-auto flex min-h-dvh w-full max-w-[var(--max-width-app)] flex-col bg-neutral-50 text-neutral-900">
       <div
         ref={containerRef}
         className="relative w-full flex-1 overflow-y-auto"

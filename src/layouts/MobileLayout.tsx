@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { Outlet, useMatches } from "react-router-dom";
+import { Outlet, useMatches, useSearchParams } from "react-router-dom";
+import { setRouteSwipeBack } from "@/lib/nativeSwipeBack";
 import {
   setStatusBarTextStyle,
   type StatusBarTextStyle,
@@ -14,6 +15,8 @@ export interface SafeAreaHandle {
   fullBleed?: boolean;
   statusBarBg?: string;
   statusBarText?: StatusBarTextStyle;
+  // 뒤로 가기 버튼이 이전 화면으로 돌아가는 화면에서 iOS 밀어서 뒤로 가기를 켠다 (#406)
+  swipeBack?: boolean;
 }
 
 function useSafeAreaHandle(): SafeAreaHandle {
@@ -35,6 +38,20 @@ function MobileLayout() {
   useEffect(() => {
     setStatusBarTextStyle(statusBarText);
   }, [statusBarText]);
+
+  // 화면별 handle.swipeBack은 다른 Safe Area 값과 따로 찾는다
+  const matches = useMatches();
+  const routeSwipeBack = matches.some(
+    (match) => (match.handle as SafeAreaHandle | undefined)?.swipeBack,
+  );
+  // 알림으로 들어온 화면은 뒤로 가기 버튼이 뉴스 탭으로 가므로 밀기를 끈다
+  const [searchParams] = useSearchParams();
+  const fromNotification = searchParams.get("from") === "notification";
+  const swipeBack = routeSwipeBack && !fromNotification;
+
+  useEffect(() => {
+    setRouteSwipeBack(swipeBack);
+  }, [swipeBack]);
 
   return (
     <div
