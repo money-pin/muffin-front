@@ -1,12 +1,19 @@
+import { useEffect } from "react";
 import { Outlet, useMatches } from "react-router-dom";
+import {
+  setStatusBarTextStyle,
+  type StatusBarTextStyle,
+} from "@/lib/statusBarStyle";
 import ScrollToTop from "@/routes/ScrollToTop";
 
 // 라우트 handle로 화면별 Safe Area 처리 방식을 지정한다 (#271)
 // - fullBleed: 상태바 영역까지 직접 그리는 화면 (Figma 좌표가 상태바를 포함). 상단 여백 없음
 // - statusBarBg: 상태바 뒤 배경색. 기본은 흰색이고, 화면 배경이 다르면 맞춘다
+// - statusBarText: 상태바 글자색. 어두운 배경이면 "light"로 흰 글자를 쓴다 (iOS 앱)
 export interface SafeAreaHandle {
   fullBleed?: boolean;
   statusBarBg?: string;
+  statusBarText?: StatusBarTextStyle;
 }
 
 function useSafeAreaHandle(): SafeAreaHandle {
@@ -19,8 +26,15 @@ function useSafeAreaHandle(): SafeAreaHandle {
 }
 
 function MobileLayout() {
-  const { fullBleed = false, statusBarBg = "var(--color-neutral-0)" } =
-    useSafeAreaHandle();
+  const {
+    fullBleed = false,
+    statusBarBg = "var(--color-neutral-0)",
+    statusBarText = "default",
+  } = useSafeAreaHandle();
+
+  useEffect(() => {
+    setStatusBarTextStyle(statusBarText);
+  }, [statusBarText]);
 
   return (
     <div
