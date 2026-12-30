@@ -1,4 +1,6 @@
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M8.82557 7.89581L4.76264 12.8616V13.7645H16.5V4.73575L11.5342 11.0559L8.82557 7.89581Z" fill="#F46C0E"/>
-<path d="M2 2.00012V18L18.2759 18.0001M4.76264 12.8616L8.82557 7.89581L11.5342 11.0559L16.5 4.73575V13.7645H4.76264V12.8616Z" stroke="#F46C0E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="IconRanking">
+<path id="Vector 56" d="M3 3V19.9999L21 20" stroke-width="1.8" stroke-linecap="round" stroke="#FF9102"/>
+<path id="Union" d="M20.3496 16.75H5.75V12.3809L5.91992 12.1738L10.4541 6.63184L11.0215 5.93848L11.6035 6.61816L14.1055 9.53711L19.0752 4.67969L20.3496 3.43359V16.75Z" fill="#F46C0E"/>
+</g>
 </svg>
