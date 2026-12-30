@@ -66,13 +66,19 @@ const documentText = (document) =>
     ]),
   ].join("\n");
 
-test("rejoin restriction clause is removed without changing the other withdrawal items", () => {
+test("withdrawal section states the 30-day rejoin restriction", () => {
   const section = legalDocuments.terms.chapters
     .flatMap((chapter) => chapter.sections)
     .find((section) => section.title.startsWith("제18조"));
   assert.deepEqual(
     section.body[0].items.map((item) => item.number),
-    [1, 2, 3],
+    [1, 2, 3, 4],
+  );
+  assert.match(section.body[0].items[3].text, /30일/);
+  assert.ok(
+    documentText(legalDocuments.privacy).includes(
+      "재가입 제한 확인용 이메일: 탈퇴 후 30일",
+    ),
   );
   for (const document of Object.values(legalDocuments)) {
     assert.ok(!documentText(document).includes("【"));

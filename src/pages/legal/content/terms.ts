@@ -612,6 +612,11 @@ export const termsDocument: LegalDocument = {
                   number: 3,
                   children: [],
                 },
+                {
+                  text: "탈퇴한 회원은 탈퇴일로부터 30일이 지난 뒤에 같은 이메일로 다시 가입할 수 있습니다. 탈퇴 전에 이 내용이 안내됩니다.",
+                  number: 4,
+                  children: [],
+                },
               ],
             },
           ],
