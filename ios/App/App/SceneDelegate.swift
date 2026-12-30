@@ -29,6 +29,7 @@ class MuffinBridgeViewController: CAPBridgeViewController {
         // 앱 안 로컬 플러그인 등록 (알림 권한 거부 시 앱 설정 열기)
         bridge?.registerPluginInstance(AppSettingsPlugin())
         bridge?.registerPluginInstance(MuffinStatusBarPlugin())
+        bridge?.registerPluginInstance(MuffinSwipeBackPlugin())
 
         // 화면 전체가 위아래로 튕기며 밀리는 것(바운스)을 막는다.
         // 뉴스 목록처럼 내용이 긴 화면의 스크롤은 그대로 되고, 끝에서 튕기지만 않는다.
@@ -53,5 +54,24 @@ public class MuffinStatusBarPlugin: CAPPlugin, CAPBridgedPlugin {
         let style: UIStatusBarStyle = call.getString("style") == "light" ? .lightContent : .default
         bridge?.statusBarStyle = style
         call.resolve()
+    }
+}
+
+// 왼쪽 끝에서 밀어서 뒤로 가기 (#406). 미는 동안 이전 화면이 보이는 WebView 기본 제스처다.
+// 기본은 꺼 두고, 뒤로 가기 버튼이 이전 화면으로 가는 화면에서만 웹이 켠다.
+@objc(MuffinSwipeBackPlugin)
+public class MuffinSwipeBackPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "MuffinSwipeBackPlugin"
+    public let jsName = "MuffinSwipeBack"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "setEnabled", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func setEnabled(_ call: CAPPluginCall) {
+        let enabled = call.getBool("enabled") ?? false
+        DispatchQueue.main.async { [weak self] in
+            self?.bridge?.webView?.allowsBackForwardNavigationGestures = enabled
+            call.resolve()
+        }
     }
 }
