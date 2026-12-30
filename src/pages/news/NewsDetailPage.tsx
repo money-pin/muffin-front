@@ -282,39 +282,41 @@ export default function NewsDetailPage() {
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[var(--max-width-app)] flex-col bg-neutral-50 text-neutral-900">
+      {/* 뒤로 가기·북마크 줄은 스크롤해도 상태바 아래에 고정 (#406).
+          처음에는 검은 제목 영역 맨 위와 겹쳐 보여 전과 같은 모습이다 */}
+      <header className="fixed top-[var(--safe-top)] left-1/2 z-30 flex h-[52px] w-full max-w-[var(--max-width-app)] -translate-x-1/2 items-center justify-between bg-neutral-900 px-5">
+        <button type="button" onClick={goBack} aria-label="뒤로가기">
+          <img
+            src={chevronLeftIcon}
+            alt=""
+            aria-hidden="true"
+            className="size-7 brightness-0 invert"
+            draggable={false}
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleBookmarkClick}
+          disabled={isScrapPending}
+          aria-label={detail.isScrapped ? "북마크 해제" : "북마크"}
+        >
+          <img
+            src={detail.isScrapped ? bookmarkFill : bookmarkLineWhite}
+            alt=""
+            aria-hidden="true"
+            className="size-6 object-contain"
+            draggable={false}
+          />
+        </button>
+      </header>
+
       <div
         ref={containerRef}
         className="relative w-full flex-1 overflow-y-auto"
       >
         <article className="bg-neutral-0 flex w-full flex-col">
           <div className="relative h-[225px] w-full shrink-0 overflow-hidden bg-neutral-900">
-            <header className="absolute top-3 left-0 z-10 flex w-full items-center justify-between px-5">
-              <button type="button" onClick={goBack} aria-label="뒤로가기">
-                <img
-                  src={chevronLeftIcon}
-                  alt=""
-                  aria-hidden="true"
-                  className="size-7 brightness-0 invert"
-                  draggable={false}
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleBookmarkClick}
-                disabled={isScrapPending}
-                aria-label={detail.isScrapped ? "북마크 해제" : "북마크"}
-              >
-                <img
-                  src={detail.isScrapped ? bookmarkFill : bookmarkLineWhite}
-                  alt=""
-                  aria-hidden="true"
-                  className="size-6 object-contain"
-                  draggable={false}
-                />
-              </button>
-            </header>
-
             <div className="absolute bottom-5 left-0 z-10 flex w-full flex-col gap-2 px-5">
               <h1 className="text-heading-20-md text-neutral-0 line-clamp-2">
                 {detail.title}
