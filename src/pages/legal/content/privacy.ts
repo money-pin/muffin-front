@@ -339,7 +339,7 @@ export const privacyDocument: LegalDocument = {
               ordered: false,
               items: [
                 {
-                  text: "이전받는 자: Google LLC (Google Analytics)",
+                  text: "이전받는 자: Google LLC (Google Analytics) / 연락처: googlekrsupport@google.com",
                   children: [],
                 },
                 {
@@ -351,7 +351,7 @@ export const privacyDocument: LegalDocument = {
                   children: [],
                 },
                 {
-                  text: "이전 항목: 앱에서 만든 무작위 이용자 식별값, 화면 조회·기능 이용 기록(퀴즈·모의투자·뉴스 이용 등), 로그인 방식, 머핀 캐릭터 유형, 기기·운영체제 정보, 접속 지역(IP 주소에서 추정, IP 주소 자체는 저장하지 않음). 닉네임 등 회원을 직접 알아볼 수 있는 정보는 보내지 않습니다.",
+                  text: "이전 항목: 앱에서 만든 무작위 이용자 식별값, 화면 조회·기능 이용 기록(퀴즈·모의투자·뉴스 이용 등), 로그인 방식, 머핀 캐릭터 유형, 기기·운영체제 정보, 접속 지역(IP 주소에서 추정, IP 주소 자체는 기록·저장하지 않음). 닉네임 등 회원을 직접 알아볼 수 있는 정보는 보내지 않습니다.",
                   children: [],
                 },
                 {
