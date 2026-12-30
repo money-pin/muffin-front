@@ -346,7 +346,9 @@ function OnboardingPage() {
               media={
                 <MuffinVideo
                   src={ONBOARDING_CHARACTER_VIDEOS[resultType]}
-                  className="aspect-square w-[calc(min(100vw,var(--max-width-app))*0.73)] object-contain"
+                  // 키가 작은 화면(SE 등)에서 스크롤이 생기지 않게 높이 기준으로도 줄인다.
+                  // 일반·큰 아이폰에서는 기존(가로 73%) 크기와 같다
+                  className="aspect-square w-[min(calc(min(100vw,var(--max-width-app))*0.73),34dvh)] object-contain"
                 />
               }
               title={renderResultTitle(

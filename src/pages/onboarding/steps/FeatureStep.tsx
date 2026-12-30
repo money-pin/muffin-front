@@ -24,7 +24,7 @@ const FEATURES: Feature[] = [
 
 export default function FeatureStep({ onNext }: FeatureStepProps) {
   return (
-    <div className="flex flex-1 flex-col px-5 pb-8">
+    <div className="flex flex-1 flex-col px-5 pb-[max(32px,var(--safe-bottom))]">
       <div className="flex flex-1 flex-col items-center justify-center gap-[52px]">
         <div className="flex items-center justify-center gap-4">
           {FEATURES.map((feature, i) => (

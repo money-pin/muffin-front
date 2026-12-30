@@ -63,7 +63,7 @@ export default function TextField({
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
             maxLength={maxLength}
-            className="text-body-14-rg flex-1 bg-transparent text-neutral-900 outline-none placeholder:text-neutral-400"
+            className="text-body-14-rg min-w-0 flex-1 bg-transparent text-neutral-900 outline-none placeholder:text-neutral-400"
           />
 
           <div className="flex items-center gap-2">
