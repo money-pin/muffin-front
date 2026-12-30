@@ -84,6 +84,11 @@ export const router = createBrowserRouter([
           },
           {
             path: "news/:newsId",
+            // 상태바 뒤를 제목 영역과 같은 검은색으로 잇고 글자는 흰색으로 (#402)
+            handle: {
+              statusBarBg: "var(--color-neutral-900)",
+              statusBarText: "light",
+            },
             lazy: lazyPage(() => import("@/pages/news/NewsDetailPage")),
           },
           {
