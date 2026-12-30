@@ -5,7 +5,7 @@ export const termsDocument: LegalDocument = {
   intro: [
     {
       type: "paragraph",
-      text: '머핀(이하 "서비스")은 이용자의 개인정보를 중요하게 생각하며, 「개인정보 보호법」 등 관련 법령을 준수하여 개인정보를 안전하게 처리합니다.',
+      text: '머핀(이하 "회사")이 제공하는 서비스를 이용해 주셔서 감사합니다. 서비스 이용 전 아래 약관을 확인해 주세요.',
     },
   ],
   chapters: [

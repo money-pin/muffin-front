@@ -143,7 +143,7 @@ test("document layout keeps Figma typography and semantic nested lists", () => {
 test("each page renders its designated introduction below the guide heading", () => {
   const leads = {
     terms:
-      '머핀(이하 "서비스")은 이용자의 개인정보를 중요하게 생각하며, 「개인정보 보호법」 등 관련 법령을 준수하여 개인정보를 안전하게 처리합니다.',
+      '머핀(이하 "회사")이 제공하는 서비스를 이용해 주셔서 감사합니다. 서비스 이용 전 아래 약관을 확인해 주세요.',
     privacy:
       '머핀(이하 "회사")은 "머핀(Muffin)" 서비스를 제공하면서 「개인정보 보호법」 등 관련 법령에 따라 회원의 개인정보를 보호하고, 이와 관련한 고충을 신속하게 처리하기 위해 다음과 같이 개인정보처리방침을 정합니다.',
   };
