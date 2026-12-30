@@ -174,12 +174,20 @@ test("iOS native settings plugin is registered for scene and storyboard entry po
   const plugin = await read("ios/App/App/AppSettingsPlugin.swift");
   assert.match(plugin, /UIApplication\.openSettingsURLString/);
   assert.match(plugin, /DispatchQueue\.main\.async/);
-  assert.match(plugin, /registerPluginInstance\(AppSettingsPlugin\(\)\)/);
   assert.match(plugin, /jsName = "AppSettings"/);
   assert.match(plugin, /if opened[\s\S]*call\.resolve\(\)[\s\S]*call\.reject/);
-  assert.match(
-    await read("ios/App/App/SceneDelegate.swift"),
-    /rootViewController = MuffinBridgeViewController\(\)/,
+  const scene = await read("ios/App/App/SceneDelegate.swift");
+  assert.match(scene, /rootViewController = MuffinBridgeViewController\(\)/);
+  assert.match(scene, /registerPluginInstance\(AppSettingsPlugin\(\)\)/);
+  // 같은 클래스를 두 파일에 선언하면 Swift 빌드가 깨진다 (#400)
+  const swiftFiles = [
+    plugin,
+    scene,
+    await read("ios/App/App/AppDelegate.swift"),
+  ].join("\n");
+  assert.equal(
+    swiftFiles.match(/class MuffinBridgeViewController\b/g)?.length,
+    1,
   );
   assert.match(
     await read("ios/App/App/Base.lproj/Main.storyboard"),
