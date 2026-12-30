@@ -7,6 +7,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { RemoveScroll } from "react-remove-scroll";
+import { useBlockSwipeBack } from "@/lib/nativeSwipeBack";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 
 const ANIMATION_DURATION_MS = 300;
@@ -34,6 +35,8 @@ export default function BottomSheet({
   showHandle = true,
 }: BottomSheetProps) {
   const [isMounted, setIsMounted] = useState(isOpen);
+  // 시트가 열린 동안은 밀어서 뒤로 가기를 끈다 (#406)
+  useBlockSwipeBack(isOpen);
   const [isVisible, setIsVisible] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDragging, setIsDragging] = useState(false);

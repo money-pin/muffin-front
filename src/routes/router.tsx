@@ -22,10 +22,12 @@ export const router = createBrowserRouter([
       // 공개 라우트 (로그인 불필요)
       {
         path: "terms",
+        handle: { swipeBack: true },
         lazy: lazyPage(() => import("@/pages/legal/TermsPage")),
       },
       {
         path: "privacy",
+        handle: { swipeBack: true },
         lazy: lazyPage(() => import("@/pages/legal/PrivacyPage")),
       },
       {
@@ -72,6 +74,7 @@ export const router = createBrowserRouter([
             handle: {
               statusBarBg: "var(--color-neutral-900)",
               statusBarText: "light",
+              swipeBack: true,
             },
             lazy: lazyPage(() => import("@/pages/news/NewsDetailPage")),
           },
@@ -127,20 +130,24 @@ export const router = createBrowserRouter([
               // 오늘의 브리핑 (?date=YYYY-MM-DD로 특정 날짜)
               {
                 path: "briefing",
+                handle: { swipeBack: true },
                 lazy: lazyPage(() => import("@/pages/briefing/BriefingPage")),
               },
               {
                 path: "invest/profit-history",
+                handle: { swipeBack: true },
                 lazy: lazyPage(
                   () => import("@/pages/invest/stats/ProfitHistoryPage"),
                 ),
               },
               {
                 path: "my/settings",
+                handle: { swipeBack: true },
                 lazy: lazyPage(() => import("@/pages/my/MySettingsPage")),
               },
               {
                 path: "my/storage",
+                handle: { swipeBack: true },
                 lazy: lazyPage(() => import("@/pages/my/MyStoragePage")),
               },
             ],
