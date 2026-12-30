@@ -227,6 +227,22 @@
     overscroll-behavior-y: none;
   }
 
+  /* 폰에서 글자를 길게 누르거나 끌 때 파랗게 선택되거나 복사·이미지 저장 메뉴가 뜨지 않게 한다.
+     입력칸은 아래에서 다시 허용해 입력·커서 이동·붙여넣기가 그대로 된다. */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
   body {
     margin: 0;
     color: var(--color-neutral-900);
