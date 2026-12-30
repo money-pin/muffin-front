@@ -23,7 +23,7 @@ export default function MessageStep({
   children,
 }: MessageStepProps) {
   return (
-    <div className="flex flex-1 flex-col px-5 pb-8">
+    <div className="flex flex-1 flex-col px-5 pb-[max(32px,var(--safe-bottom))]">
       <div className="flex flex-1 flex-col items-center justify-center text-center">
         {media && <div className="mb-7">{media}</div>}
 
