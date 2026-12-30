@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 
 import type { TopBarOutletContext } from "@/layouts/TopBarLayout";
+import { useBlockSwipeBack } from "@/lib/nativeSwipeBack";
 
 import QuizReviewTab from "./components/QuizReviewTab";
 import RecentNewsTab from "./components/RecentNewsTab";
@@ -44,6 +45,8 @@ export default function MyStoragePage() {
   const currentTab = parseStorageTab(searchParams.get("tab"));
 
   const [selectedQuizDate, setSelectedQuizDate] = useState<string | null>(null);
+  // 퀴즈 복습 상세는 뒤로 가기 버튼이 목록으로 돌아가므로 밀기를 끈다 (#406)
+  useBlockSwipeBack(selectedQuizDate != null);
 
   useEffect(() => {
     setTopBar({

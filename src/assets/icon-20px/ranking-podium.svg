@@ -1,5 +1,20 @@
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M7.08329 7.5H3.66662C2.56206 7.5 1.66663 8.39543 1.66663 9.5V15.5C1.66663 16.6046 2.56206 17.5 3.66663 17.5H7.08329V7.5Z" fill="#F46C0E"/>
-<path d="M12.4999 4.5C12.4999 3.39543 11.6045 2.5 10.4999 2.5H9.08325C7.97868 2.5 7.08325 3.39543 7.08325 4.5V17.5H12.4999V4.5Z" fill="#F46C0E"/>
-<path d="M17.9167 12.8333C17.9167 11.7287 17.0212 10.8333 15.9167 10.8333H12.5V17.5H15.9167C17.0212 17.5 17.9167 16.6045 17.9167 15.5V12.8333Z" fill="#F46C0E"/>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Ranking Icon">
+<g id="Group">
+<path id="Vector" d="M8.66667 8.9231H2V21.2308H8.66667V8.9231Z" fill="#FF9102"/>
+<path id="Vector_2" d="M15.3337 2.76929H8.66699V21.2308H15.3337V2.76929Z" fill="#F46C0E"/>
+<g id="Vector_3">
+<use xlink:href="#stroke0_1774_17025" fill="#F46C0E"/>
+<use xlink:href="#stroke0_1774_17025" fill="#FF9102"/>
+<use xlink:href="#stroke0_1774_17025" fill="url(#paint0_linear_1774_17025)"/>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_1774_17025" x1="18.6663" y1="13.0256" x2="18.6663" y2="21.2308" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFD640"/>
+<stop offset="1" stop-color="#FFD0DA"/>
+</linearGradient>
+<path id="stroke0_1774_17025" d="M21.9997 13.0256H15.333V21.2308H21.9997V13.0256Z"/>
+</defs>
 </svg>
