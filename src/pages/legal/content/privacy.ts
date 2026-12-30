@@ -327,6 +327,50 @@ export const privacyDocument: LegalDocument = {
           ],
         },
         {
+          title: "제6조의2 (개인정보의 국외 이전)",
+          subheading: false,
+          body: [
+            {
+              type: "paragraph",
+              text: "회사는 이용 통계 분석을 위해 다음과 같이 개인정보를 국외로 이전합니다.",
+            },
+            {
+              type: "list",
+              ordered: false,
+              items: [
+                {
+                  text: "이전받는 자: Google LLC (Google Analytics)",
+                  children: [],
+                },
+                {
+                  text: "이전되는 국가: 미국 등 Google이 데이터센터를 운영하는 국가",
+                  children: [],
+                },
+                {
+                  text: "이전 일시와 방법: 서비스를 이용할 때마다 네트워크를 통해 전송",
+                  children: [],
+                },
+                {
+                  text: "이전 항목: 앱에서 만든 무작위 이용자 식별값, 화면 조회·기능 이용 기록(퀴즈·모의투자·뉴스 이용 등), 로그인 방식, 머핀 캐릭터 유형, 기기·운영체제 정보, 접속 지역(IP 주소에서 추정, IP 주소 자체는 저장하지 않음). 닉네임 등 회원을 직접 알아볼 수 있는 정보는 보내지 않습니다.",
+                  children: [],
+                },
+                {
+                  text: "이전 목적: 이용 통계 작성과 서비스 개선",
+                  children: [],
+                },
+                {
+                  text: "보유·이용 기간: Google Analytics 데이터 보관 설정에 따라 수집일로부터 2개월 후 삭제",
+                  children: [],
+                },
+                {
+                  text: "거부 방법과 효과: 국외 이전을 원하지 않으면 개인정보 보호책임자에게 요청하거나 회원 탈퇴를 할 수 있습니다. 이용 통계 전송은 서비스 이용에 필수적이지 않으므로, 요청 시 회사는 지체 없이 조치합니다.",
+                  children: [],
+                },
+              ],
+            },
+          ],
+        },
+        {
           title: "제7조 (개인정보의 파기 절차와 방법)",
           subheading: false,
           body: [

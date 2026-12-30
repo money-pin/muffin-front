@@ -80,6 +80,9 @@ test("withdrawal section states the 30-day rejoin restriction", () => {
       "재가입 제한 확인용 이메일: 탈퇴 후 30일",
     ),
   );
+  assert.ok(
+    documentText(legalDocuments.privacy).includes("이전받는 자: Google LLC"),
+  );
   for (const document of Object.values(legalDocuments)) {
     assert.ok(!documentText(document).includes("【"));
     assert.ok(!documentText(document).includes("재가입 제한 기간"));
@@ -107,7 +110,7 @@ test("updated operational text is retained and internal meeting notes are exclud
 
 for (const [kind, count] of [
   ["terms", 22],
-  ["privacy", 14],
+  ["privacy", 15],
 ]) {
   test(`${kind} renders every structured paragraph and article`, () => {
     const html = render(kind);
