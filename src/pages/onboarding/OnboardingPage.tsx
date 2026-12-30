@@ -37,6 +37,7 @@ import {
   ONBOARDING_RESULTS,
   resolveOnboardingResult,
 } from "./onboardingData";
+import AgeCheckStep from "./steps/AgeCheckStep";
 import NicknameStep from "./steps/NicknameStep";
 import MessageStep from "./steps/MessageStep";
 import QuestionStep from "./steps/QuestionStep";
@@ -45,6 +46,7 @@ import StartFundCard from "./steps/StartFundCard";
 
 // 온보딩 스텝 순서 (question-N 은 ONBOARDING_QUESTIONS 인덱스)
 const STEPS = [
+  "age",
   "nickname",
   "welcome",
   "question-0",
@@ -95,6 +97,8 @@ function renderResultTitle(
 function OnboardingPage() {
   const navigate = useNavigate();
   const [stepIndex, setStepIndex] = useState(0);
+  // 만 14세 미만이면 안내 화면만 보여주고 [확인]에서 가입을 멈춘다
+  const [isUnderage, setIsUnderage] = useState(false);
   const [nickname, setNickname] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -268,7 +272,7 @@ function OnboardingPage() {
       )}
       <header className="relative flex h-14 shrink-0 items-center px-5">
         {/* Figma: welcome 스텝만 뒤로가기 없음 */}
-        {step !== "welcome" && (
+        {step !== "welcome" && !isUnderage && (
           <button
             type="button"
             onClick={goBack}
@@ -285,6 +289,11 @@ function OnboardingPage() {
             />
           </button>
         )}
+        {step === "age" && !isUnderage && (
+          <h1 className="text-heading-18-bd pointer-events-none absolute left-1/2 -translate-x-1/2 text-neutral-900">
+            연령 확인
+          </h1>
+        )}
         {step === "nickname" && (
           <h1 className="text-heading-18-bd pointer-events-none absolute left-1/2 -translate-x-1/2 text-neutral-900">
             닉네임 설정
@@ -296,6 +305,37 @@ function OnboardingPage() {
         <div className="px-5 pt-1 pb-2">
           <Indicator total={PROGRESS_TOTAL} current={progress} />
         </div>
+      )}
+
+      {isUnderage && (
+        <MessageStep
+          media={
+            <MuffinVideo
+              src={ONBOARDING_START_VIDEO}
+              className="aspect-square w-[calc(min(100vw,var(--max-width-app))*0.354)] object-contain"
+            />
+          }
+          title="아직 머핀과 함께할 수 없어요."
+          subtitle={
+            <>
+              머핀은 만 14세 이상부터 이용할 수 있어요.
+              <br />
+              조금 더 자란 뒤에 다시 만나요!
+            </>
+          }
+          buttonLabel="확인"
+          onNext={() => void leaveOnboarding()}
+        />
+      )}
+
+      {step === "age" && !isUnderage && (
+        <AgeCheckStep
+          onPass={() => setStepIndex((i) => i + 1)}
+          onUnderage={() => {
+            track("onboarding_step", { step: "underage" });
+            setIsUnderage(true);
+          }}
+        />
       )}
 
       {step === "nickname" && (
@@ -358,7 +398,9 @@ function OnboardingPage() {
               media={
                 <MuffinVideo
                   src={ONBOARDING_CHARACTER_VIDEOS[resultType]}
-                  className="aspect-square w-[calc(min(100vw,var(--max-width-app))*0.73)] object-contain"
+                  // 키가 작은 화면(SE 등)에서 스크롤이 생기지 않게 높이 기준으로도 줄인다.
+                  // 일반·큰 아이폰에서는 기존(가로 73%) 크기와 같다
+                  className="aspect-square w-[min(calc(min(100vw,var(--max-width-app))*0.73),34dvh)] object-contain"
                 />
               }
               title={renderResultTitle(
