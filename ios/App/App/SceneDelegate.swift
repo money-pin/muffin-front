@@ -23,12 +23,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-// 화면 전체가 위아래로 튕기며 밀리는 것(바운스)을 막는다.
-// 뉴스 목록처럼 내용이 긴 화면의 스크롤은 그대로 되고, 끝에서 튕기지만 않는다.
-// 바텀시트 등 안쪽 스크롤 영역은 별도 스크롤뷰라 영향이 없다.
 class MuffinBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        // 앱 안 로컬 플러그인 등록 (알림 권한 거부 시 앱 설정 열기)
+        bridge?.registerPluginInstance(AppSettingsPlugin())
+
+        // 화면 전체가 위아래로 튕기며 밀리는 것(바운스)을 막는다.
+        // 뉴스 목록처럼 내용이 긴 화면의 스크롤은 그대로 되고, 끝에서 튕기지만 않는다.
+        // 바텀시트 등 안쪽 스크롤 영역은 별도 스크롤뷰라 영향이 없다.
         webView?.scrollView.bounces = false
         webView?.scrollView.alwaysBounceVertical = false
         webView?.scrollView.alwaysBounceHorizontal = false
