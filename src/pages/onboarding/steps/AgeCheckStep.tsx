@@ -33,7 +33,7 @@ export default function AgeCheckStep({
   };
 
   return (
-    <div className="flex flex-1 flex-col px-5 pt-5 pb-8">
+    <div className="flex flex-1 flex-col px-5 pt-5 pb-[max(32px,var(--safe-bottom))]">
       <p className="text-heading-20-bd text-neutral-1000 break-keep">
         생년월일을 입력해 주세요.
       </p>
