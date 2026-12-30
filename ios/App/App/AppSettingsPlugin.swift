@@ -25,9 +25,3 @@ public class AppSettingsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 }
-
-class MuffinBridgeViewController: CAPBridgeViewController {
-    override func capacitorDidLoad() {
-        bridge?.registerPluginInstance(AppSettingsPlugin())
-    }
-}
